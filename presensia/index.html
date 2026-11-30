@@ -8,34 +8,36 @@
   <link rel="icon" href="https://presensi.sman1sabang.sch.id/presensia.ico" type="image/x-icon">
     
   <!-- Metadata -->
-  <meta name="description" content="Presensia adalah aplikasi pencatat presensi berbasis web menggunakan barcode scanner yang terhubung langsung ke database civitas.">
-  <meta name="keywords" content="presensi, barcode, sekolah, google sheets, sman 1 sabang">
+  <meta name="description" content="Presensia adalah sebuah aplikasi untuk mencatat presensi berbasis web yang menggunakan tools berupa barcode scanner. Barcode tersebut terdapat pada kartu tiap civitas yang terhubung ke database pribadi civitas.">
+  <meta name="keywords" content="presensi, barcode, php, sekolah">
   <meta property="og:image" content="https://presensi.sman1sabang.sch.id/thumbnail_presensia.jpg">
-  <meta property="og:title" content="Presensia | Masuk ke Sistem">
-  <meta property="og:description" content="Aplikasi pencatat presensi berbasis web menggunakan barcode scanner untuk civitas sekolah.">
+  <meta property="og:title" content="Presensia sebuah aplikasi presensi berbasis web">
+  <meta property="og:description" content="Presensia adalah sebuah aplikasi untuk mencatat presensi berbasis web yang menggunakan tools berupa barcode scanner. Barcode tersebut terdapat pada kartu tiap civitas yang terhubung ke database pribadi civitas.">
   <meta property="og:url" content="https://presensi.sman1sabang.sch.id">
   
-  <title>Presensia | Masuk</title>
+  <title>Presensia | Log in</title>
 
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="admin/plugins/fontawesome-free/css/all.min.css">
   <!-- SweetAlert2 -->
   <link rel="stylesheet" href="admin/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css" />
-
-  <!-- Google Identity Services SDK -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
     :root {
       --primary: #2563eb;
-      --primary-dark: #1d4ed8;
+      --primary-hover: #1d4ed8;
+      --primary-ring: rgba(37, 99, 235, 0.18);
       --text-main: #0f172a;
       --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --input-bg: #f8fafc;
       --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #e0e7ff 100%);
-      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-bg: rgba(255, 255, 255, 0.94);
     }
 
     * {
@@ -57,7 +59,7 @@
       overflow-x: hidden;
     }
 
-    /* Ornamen Latar Belakang Halus */
+    /* Ornamen Latar Belakang */
     body::before, body::after {
       content: "";
       position: absolute;
@@ -85,27 +87,31 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 420px;
+      max-width: 410px;
       background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 24px;
-      padding: 2.75rem 2.25rem;
+      padding: 2.5rem 2.25rem;
       box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08), 0 0 1px 1px rgba(15, 23, 42, 0.03);
-      text-align: center;
-      animation: fadeUp 0.5s ease-out;
+      animation: fadeUp 0.45s ease-out;
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .header-section {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
     .logo-wrapper {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 1.25rem;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 1rem;
       background: #ffffff;
       border-radius: 20px;
       display: flex;
@@ -121,8 +127,8 @@
     }
 
     .logo-wrapper img {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       object-fit: contain;
     }
 
@@ -130,78 +136,135 @@
       display: inline-block;
       background: #eff6ff;
       color: var(--primary);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      padding: 0.35rem 0.85rem;
+      padding: 0.3rem 0.8rem;
       border-radius: 999px;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
       letter-spacing: 0.02em;
     }
 
     h1 {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-main);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.35rem;
     }
 
     .subtitle {
-      font-size: 0.925rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 2rem;
     }
 
-    /* Area Tombol Google */
-    .google-auth-wrapper {
+    /* Form Styling */
+    .form-group {
+      margin-bottom: 1.15rem;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.45rem;
+    }
+
+    .input-wrapper {
+      position: relative;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 2.75rem 0.75rem 2.65rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-control::placeholder {
+      color: #94a3b8;
+    }
+
+    .form-control:focus {
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-ring);
+    }
+
+    .form-control:focus ~ .input-icon,
+    .input-wrapper:focus-within .input-icon {
+      color: var(--primary);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 4px;
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+    }
+
+    .toggle-password:hover {
+      color: #475569;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.82rem 1.25rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 1.5rem;
-      min-height: 44px;
+      gap: 0.5rem;
+      box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.35);
+      transition: all 0.2s ease;
     }
 
-    .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      color: #94a3b8;
-      font-size: 0.78rem;
-      margin: 1.25rem 0;
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -4px rgba(37, 99, 235, 0.45);
     }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .divider:not(:empty)::before { margin-right: .75em; }
-    .divider:not(:empty)::after { margin-left: .75em; }
 
-    .info-note {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      background: #f8fafc;
-      padding: 0.85rem 1rem;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      line-height: 1.45;
+    .btn-submit:active {
+      transform: translateY(0);
     }
 
     .footer-text {
       margin-top: 1.75rem;
+      text-align: center;
       font-size: 0.78rem;
       color: #94a3b8;
-    }
-
-    /* Loading Overlay saat verifikasi token */
-    #auth-loading {
-      display: none;
-      margin-top: 1rem;
-      font-size: 0.85rem;
-      color: var(--primary);
-      font-weight: 500;
     }
   </style>
 </head>
@@ -209,42 +272,40 @@
 <body>
 
   <main class="login-container">
-    <a href="https://sman1sabang.sch.id/presensi/" class="logo-wrapper" title="Kembali ke Beranda">
-      <img src="admin/dist/img/presensia.png" alt="Logo Presensia">
-    </a>
-
-    <span class="badge-pill">SMAN 1 Sabang</span>
-    <h1>Presensia</h1>
-    <p class="subtitle">Sistem pencatatan presensi berbasis barcode &amp; cloud. Silakan masuk menggunakan akun Google terdaftar.</p>
-
-    <!-- Konfigurasi Google Sign-In -->
-    <!-- GANTI YOUR_GOOGLE_CLIENT_ID dengan Client ID dari Google Cloud Console -->
-    <div id="g_id_onload"
-         data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
-         data-context="signin"
-         data-ux_mode="popup"
-         data-callback="handleCredentialResponse"
-         data-auto_prompt="false">
+    <div class="header-section">
+      <a href="https://sman1sabang.sch.id/presensi/" class="logo-wrapper" title="Beranda Presensia">
+        <img src="admin/dist/img/presensia.png" alt="Logo Presensia">
+      </a>
+      <span class="badge-pill">SMAN 1 Sabang</span>
+      <h1>Presensia</h1>
+      <p class="subtitle">Silakan masuk dengan akun Anda untuk memulai</p>
     </div>
 
-    <div class="google-auth-wrapper">
-      <div class="g_id_signin"
-           data-type="standard"
-           data-shape="pill"
-           data-theme="outline"
-           data-text="signin_with"
-           data-size="large"
-           data-logo_alignment="left"
-           data-width="300">
+    <form action="config/autentikasi.php" method="post">
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <div class="input-wrapper">
+          <i class="fas fa-user input-icon"></i>
+          <input type="text" id="username" name="username" class="form-control" placeholder="Masukkan username" autocomplete="username" required autofocus>
+        </div>
       </div>
-      <div id="auth-loading">Memverifikasi akun Google Anda...</div>
-    </div>
 
-    <div class="divider">Akses Terbatas</div>
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-wrapper">
+          <i class="fas fa-lock input-icon"></i>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Masukkan password" autocomplete="current-password" required>
+          <button type="button" class="toggle-password" id="togglePassword" aria-label="Tampilkan password" title="Tampilkan/Sembunyikan Password">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+      </div>
 
-    <div class="info-note">
-      Gunakan email Google (<strong>@belajar.id</strong> atau <strong>@gmail.com</strong>) yang telah didaftarkan oleh administrator pada database Google Sheets.
-    </div>
+      <button type="submit" class="btn-submit">
+        <span>Log In</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </form>
 
     <p class="footer-text">&copy; <?= date('Y') ?> Presensia &bull; Digital Attendance System</p>
   </main>
@@ -253,51 +314,51 @@
   <script src="admin/plugins/sweetalert2/sweetalert2.min.js"></script>
 
   <script>
-    // Callback saat user selesai memilih akun Google
-    async function handleCredentialResponse(response) {
-      const loadingEl = document.getElementById('auth-loading');
-      loadingEl.style.display = 'block';
+    // Fitur lihat/sembunyikan password
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
 
-      try {
-        // Kirim JWT ID Token ke backend PHP untuk divalidasi & dicocokkan dengan Google Sheets
-        const res = await fetch('config/autentikasi_google.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ credential: response.credential })
-        });
-
-        const result = await res.json();
-
-        if (result.status === 'success') {
-          Swal.fire({
-            icon: 'success',
-            title: 'Berhasil Masuk',
-            text: 'Selamat datang, ' + (result.nama || 'Pengguna') + '!',
-            timer: 1500,
-            showConfirmButton: false
-          }).then(() => {
-            window.location.href = result.redirect || 'admin/index.php';
-          });
-        } else {
-          loadingEl.style.display = 'none';
-          Swal.fire({
-            icon: 'error',
-            title: 'Akses Ditolak',
-            text: result.message || 'Email Anda tidak terdaftar di sistem Presensia.'
-          });
-        }
-      } catch (error) {
-        loadingEl.style.display = 'none';
-        Swal.fire({
-          icon: 'error',
-          title: 'Kesalahan Koneksi',
-          text: 'Gagal terhubung ke server autentikasi. Coba beberapa saat lagi.'
-        });
-      }
-    }
+    togglePassword.addEventListener('click', function () {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      this.querySelector('i').classList.toggle('fa-eye');
+      this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
   </script>
 
+  <?php
+  if (isset($_GET['error'])) {
+    $x = $_GET['error'];
+    if ($x == 1) {
+      echo "
+      <script>
+        var Toast = Swal.mixin({
+          toast: true,
+          position: 'top',
+          showConfirmButton: false,
+          timer: 3000
+        });
+        Toast.fire({
+          icon: 'error',
+          title: 'Login Gagal, Ulangi Lagi.'
+        });
+      </script>";
+    } else if ($x == 2) {
+      echo "
+      <script>
+        var Toast = Swal.mixin({
+          toast: true,
+          position: 'top',
+          showConfirmButton: false,
+          timer: 3000
+        });
+        Toast.fire({
+          icon: 'warning',
+          title: 'Silakan masukkan username dan password.'
+        });
+      </script>";
+    }
+  }
+  ?>
 </body>
 </html>
