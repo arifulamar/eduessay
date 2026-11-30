@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /index.html
+
+Sitemap:  https://sman1sabang.sch.id/presensi/sitemap_index.php
