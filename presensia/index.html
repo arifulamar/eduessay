@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="https://presensi.sman1sabang.sch.id/presensia.ico" type="image/x-icon">
+    
+  <!-- Metadata -->
+  <meta name="description" content="Presensia adalah aplikasi pencatat presensi berbasis web menggunakan barcode scanner yang terhubung langsung ke database civitas.">
+  <meta name="keywords" content="presensi, barcode, sekolah, google sheets, sman 1 sabang">
+  <meta property="og:image" content="https://presensi.sman1sabang.sch.id/thumbnail_presensia.jpg">
+  <meta property="og:title" content="Presensia | Masuk ke Sistem">
+  <meta property="og:description" content="Aplikasi pencatat presensi berbasis web menggunakan barcode scanner untuk civitas sekolah.">
+  <meta property="og:url" content="https://presensi.sman1sabang.sch.id">
+  
+  <title>Presensia | Masuk</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="admin/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css" />
+
+  <!-- Google Identity Services SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #e0e7ff 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: var(--text-main);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ornamen Latar Belakang Halus */
+    body::before, body::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::before {
+      width: 320px;
+      height: 320px;
+      background: rgba(59, 130, 246, 0.25);
+      top: -60px;
+      left: -60px;
+    }
+    body::after {
+      width: 280px;
+      height: 280px;
+      background: rgba(99, 102, 241, 0.2);
+      bottom: -40px;
+      right: -40px;
+    }
+
+    .login-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 24px;
+      padding: 2.75rem 2.25rem;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08), 0 0 1px 1px rgba(15, 23, 42, 0.03);
+      text-align: center;
+      animation: fadeUp 0.5s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-wrapper {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 1.25rem;
+      background: #ffffff;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+      border: 1px solid #f1f5f9;
+      transition: transform 0.25s ease;
+    }
+
+    .logo-wrapper:hover {
+      transform: translateY(-3px);
+    }
+
+    .logo-wrapper img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.925rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 2rem;
+    }
+
+    /* Area Tombol Google */
+    .google-auth-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      min-height: 44px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      margin: 1.25rem 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .divider:not(:empty)::before { margin-right: .75em; }
+    .divider:not(:empty)::after { margin-left: .75em; }
+
+    .info-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: #f8fafc;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .footer-text {
+      margin-top: 1.75rem;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    /* Loading Overlay saat verifikasi token */
+    #auth-loading {
+      display: none;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="login-container">
+    <a href="https://sman1sabang.sch.id/presensi/" class="logo-wrapper" title="Kembali ke Beranda">
+      <img src="admin/dist/img/presensia.png" alt="Logo Presensia">
+    </a>
+
+    <span class="badge-pill">SMAN 1 Sabang</span>
+    <h1>Presensia</h1>
+    <p class="subtitle">Sistem pencatatan presensi berbasis barcode &amp; cloud. Silakan masuk menggunakan akun Google terdaftar.</p>
+
+    <!-- Konfigurasi Google Sign-In -->
+    <!-- GANTI YOUR_GOOGLE_CLIENT_ID dengan Client ID dari Google Cloud Console -->
+    <div id="g_id_onload"
+         data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+         data-context="signin"
+         data-ux_mode="popup"
+         data-callback="handleCredentialResponse"
+         data-auto_prompt="false">
+    </div>
+
+    <div class="google-auth-wrapper">
+      <div class="g_id_signin"
+           data-type="standard"
+           data-shape="pill"
+           data-theme="outline"
+           data-text="signin_with"
+           data-size="large"
+           data-logo_alignment="left"
+           data-width="300">
+      </div>
+      <div id="auth-loading">Memverifikasi akun Google Anda...</div>
+    </div>
+
+    <div class="divider">Akses Terbatas</div>
+
+    <div class="info-note">
+      Gunakan email Google (<strong>@belajar.id</strong> atau <strong>@gmail.com</strong>) yang telah didaftarkan oleh administrator pada database Google Sheets.
+    </div>
+
+    <p class="footer-text">&copy; <?= date('Y') ?> Presensia &bull; Digital Attendance System</p>
+  </main>
+
+  <!-- SweetAlert2 -->
+  <script src="admin/plugins/sweetalert2/sweetalert2.min.js"></script>
+
+  <script>
+    // Callback saat user selesai memilih akun Google
+    async function handleCredentialResponse(response) {
+      const loadingEl = document.getElementById('auth-loading');
+      loadingEl.style.display = 'block';
+
+      try {
+        // Kirim JWT ID Token ke backend PHP untuk divalidasi & dicocokkan dengan Google Sheets
+        const res = await fetch('config/autentikasi_google.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ credential: response.credential })
+        });
+
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Masuk',
+            text: 'Selamat datang, ' + (result.nama || 'Pengguna') + '!',
+            timer: 1500,
+            showConfirmButton: false
+          }).then(() => {
+            window.location.href = result.redirect || 'admin/index.php';
+          });
+        } else {
+          loadingEl.style.display = 'none';
+          Swal.fire({
+            icon: 'error',
+            title: 'Akses Ditolak',
+            text: result.message || 'Email Anda tidak terdaftar di sistem Presensia.'
+          });
+        }
+      } catch (error) {
+        loadingEl.style.display = 'none';
+        Swal.fire({
+          icon: 'error',
+          title: 'Kesalahan Koneksi',
+          text: 'Gagal terhubung ke server autentikasi. Coba beberapa saat lagi.'
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>
