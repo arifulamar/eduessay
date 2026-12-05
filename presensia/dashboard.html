@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presensia Dashboard — Pemindai RFID SMAN 1 Sabang</title>
+  <link rel="icon" href="/tatausaha/logosman1sabang.png" type="image/png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.5); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(13, 148, 136, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+    }
+    .rfid-pulse {
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/" class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm shrink-0" title="Ke Portal EduConnect">
+          <i class="fas fa-wifi rotate-90 text-lg"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg text-slate-900 truncate">Presensia RFID</h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
+              SMAN 1 Sabang
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate" id="liveClockWib">Memuat waktu WIB...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="hidden md:block text-right">
+          <p id="sessionUserName" class="text-xs font-extrabold text-slate-900">Petugas Piket</p>
+          <p id="sessionUserRole" class="text-[11px] text-teal-700 font-semibold">Administrator</p>
+        </div>
+        <button type="button" onclick="logoutPresensia()"
+          class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fas fa-sign-out-alt"></i>
+          <span class="hidden sm:inline">Keluar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- STATISTIK RINGKAS HARI INI -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Kartu Terdaftar</span>
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-xs"><i class="fas fa-id-card"></i></span>
+        </div>
+        <p id="statTotalRegistered" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Civitas aktif di database</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Hadir Tepat Waktu</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs"><i class="fas fa-check-circle"></i></span>
+        </div>
+        <p id="statOnTime" class="text-2xl font-extrabold text-emerald-700 mt-2">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Sebelum batas <span id="cutoffDisplay">07:30</span> WIB</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Terlambat</span>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xs"><i class="fas fa-clock"></i></span>
+        </div>
+        <p id="statLate" class="text-2xl font-extrabold text-amber-600 mt-2">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Melewati jam masuk</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Belum Tap Kartu</span>
+          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center text-xs"><i class="fas fa-user-clock"></i></span>
+        </div>
+        <p id="statAbsent" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Belum tercatat hari ini</p>
+      </div>
+    </section>
+
+    <!-- NAVIGASI TAB -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+      <div class="flex items-center gap-2">
+        <button type="button" id="tabBtnScan" onclick="switchTab('scan')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-teal-700 text-white shadow-sm transition">
+          <i class="fas fa-broadcast-tower mr-1.5"></i> Terminal Pemindai RFID
+        </button>
+        <button type="button" id="tabBtnUsers" onclick="switchTab('users')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+          <i class="fas fa-address-book mr-1.5"></i> Data Kartu Terdaftar
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="text-xs font-bold text-slate-600">Batas Masuk:</label>
+        <input type="time" id="cutoffTimeInput" value="07:30" onchange="updateCutoffTime(this.value)"
+          class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: TERMINAL PEMINDAI RFID & LOG KEHADIRAN                           -->
+    <!-- ======================================================================= -->
+    <section id="panelScan" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Kiri: Area Tap Kartu RFID (5 Kolom) -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm text-center space-y-5">
+          <div class="flex items-center justify-between">
+            <span id="readerLockBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Reader Siap Pindai
+            </span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+              <input type="checkbox" id="autoFocusToggle" checked class="rounded text-teal-700 focus:ring-teal-600" />
+              Kunci Fokus
+            </label>
+          </div>
+
+          <div class="pt-2">
+            <div class="w-20 h-20 mx-auto rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center text-teal-700 rfid-pulse">
+              <i class="fas fa-id-badge text-3xl"></i>
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-4">Tempelkan Kartu RFID</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Arahkan kartu pelajar/guru ke RFID Reader USB atau ketik UID lalu tekan <strong>Enter</strong>.
+            </p>
+          </div>
+
+          <!-- Form Input UID RFID -->
+          <form id="rfidScanForm" class="space-y-3">
+            <div class="relative">
+              <i class="fas fa-microchip absolute left-4 top-1/2 -translate-y-1/2 text-teal-600"></i>
+              <input type="text" id="rfidUidInput" autocomplete="off" autofocus
+                placeholder="Menunggu sinyal UID kartu RFID..."
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl border-2 border-teal-600 bg-teal-50/40 font-mono text-center text-base font-extrabold tracking-widest text-slate-900 focus:outline-none focus:bg-white focus:ring-4 focus:ring-teal-500/20" />
+            </div>
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition">
+              Proses UID Kartu
+            </button>
+          </form>
+
+          <!-- Tombol Simulasi Tap Kartu Terdaftar (Untuk Uji Coba Tanpa Alat) -->
+          <div class="pt-3 border-t border-dashed border-slate-200 text-left">
+            <p class="text-[11px] font-bold text-slate-500 mb-2">
+              <i class="fas fa-flask text-teal-600 mr-1"></i> Simulasi Tap Kartu Terdaftar (Uji Coba):
+            </p>
+            <div id="quickSimButtons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Kartu Hasil Pindai Terakhir -->
+        <div id="lastScanCard" class="hidden rounded-3xl border p-5 shadow-sm transition-all">
+          <div class="flex items-start gap-4">
+            <div id="lastScanAvatar" class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-lg shrink-0"></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="lastScanBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+                <span id="lastScanTime" class="font-mono text-xs font-bold text-slate-500"></span>
+              </div>
+              <h3 id="lastScanName" class="text-base font-extrabold text-slate-900 mt-1.5 truncate"></h3>
+              <p id="lastScanMeta" class="text-xs text-slate-600 mt-0.5"></p>
+              <p id="lastScanUid" class="font-mono text-[11px] text-slate-400 mt-1"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kanan: Tabel Log Presensi Hari Ini (7 Kolom) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Log Kehadiran Hari Ini</h3>
+              <p id="todayDateLabel" class="text-xs text-slate-500"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportLogsCsv()"
+                class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                <i class="fas fa-file-csv mr-1"></i> Ekspor CSV
+              </button>
+              <button type="button" onclick="clearTodayLogs()"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                title="Reset log hari ini">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                  <th class="py-3 px-3.5">Waktu</th>
+                  <th class="py-3 px-3.5">Nama & Identitas</th>
+                  <th class="py-3 px-3.5">Kelas / Unit</th>
+                  <th class="py-3 px-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Diisi JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: MANAJEMEN IDENTITAS KARTU RFID TERDAFTAR                         -->
+    <!-- ======================================================================= -->
+    <section id="panelUsers" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Form Daftarkan Kartu RFID Baru -->
+      <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm h-fit">
+        <h3 class="text-base font-extrabold text-slate-900">Daftarkan Kartu RFID Baru</h3>
+        <p class="text-xs text-slate-500 mt-1 mb-4">Hubungkan nomor UID kartu RFID ke identitas siswa atau guru.</p>
+
+        <form id="registerCardForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">UID Kartu RFID *</label>
+            <input type="text" id="regUid" required placeholder="Tap kartu atau ketik UID (mis. 0009481723)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-mono text-xs font-bold uppercase focus:bg-white focus:border-teal-600 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1">Nama Lengkap *</label>
+            <input type="text" id="regName" required placeholder="Contoh: Cut Meutia Zahra"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:bg-white focus:border-teal-600 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1">NISN / NIP *</label>
+            <input type="text" id="regIdNumber" required placeholder="Contoh: 0084910231"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-mono text-xs focus:bg-white focus:border-teal-600 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold mb-1">Peran *</label>
+              <select id="regRole" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold">
+                <option value="Siswa">Siswa</option>
+                <option value="Guru">Guru</option>
+                <option value="Tendik">Tendik</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Kelas / Jabatan *</label>
+              <input type="text" id="regClass" required placeholder="XII-IPA-1"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:bg-white focus:border-teal-600 outline-none" />
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition">
+            <i class="fas fa-plus-circle mr-1"></i> Simpan Identitas Kartu
+          </button>
+        </form>
+      </div>
+
+      <!-- Tabel Daftar Kartu Terdaftar -->
+      <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Database Identitas RFID Terdaftar</h3>
+            <p class="text-xs text-slate-500">Hanya kartu di bawah ini yang dapat melakukan tap presensi.</p>
+          </div>
+          <input type="text" id="searchRegisteredInput" oninput="renderRegisteredTable(this.value)"
+            placeholder="Cari nama, NISN, atau UID..."
+            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs w-full sm:w-64 focus:bg-white outline-none" />
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                <th class="py-3 px-3.5">UID RFID</th>
+                <th class="py-3 px-3.5">Nama Lengkap</th>
+                <th class="py-3 px-3.5">NISN / NIP</th>
+                <th class="py-3 px-3.5">Peran & Kelas</th>
+                <th class="py-3 px-3.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="registeredTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Diisi JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CEK SESI LOGIN DARI HALAMAN LOGIN PRESENSIA
+    // =========================================================================
+    const SESSION_KEY = 'presensia_session';
+    const CARDS_STORAGE_KEY = 'presensia_rfid_cards_v1';
+    const LOGS_STORAGE_KEY = 'presensia_rfid_logs_v1';
+    const CUTOFF_STORAGE_KEY = 'presensia_cutoff_time';
+
+    const sessionData = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (!sessionData) {
+      window.location.href = 'index.html';
+    } else {
+      document.getElementById('sessionUserName').textContent = sessionData.name;
+      document.getElementById('sessionUserRole').textContent = sessionData.role;
+    }
+
+    function logoutPresensia() {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = 'index.html';
+    }
+
+    // =========================================================================
+    // 2. DATA AWAL IDENTITAS RFID YANG SUDAH TERDAFTAR SEBELUMNYA
+    // =========================================================================
+    const INITIAL_REGISTERED_CARDS = [
+      { uid: '0008491021', name: 'Cut Meutia Zahra', idNumber: '0084910231', role: 'Siswa', classOrUnit: 'XII-IPA-1' },
+      { uid: '0008491022', name: 'Teuku Umar Al-Faruq', idNumber: '0085129044', role: 'Siswa', classOrUnit: 'XII-IPA-1' },
+      { uid: '0008491023', name: 'Pocut Baren Nabila', idNumber: '0091827364', role: 'Siswa', classOrUnit: 'XI-IPS-2' },
+      { uid: '0008491024', name: 'Muhammad Rizki Pratama', idNumber: '0102938475', role: 'Siswa', classOrUnit: 'X-E-3' },
+      { uid: '0009910001', name: 'Dra. Hj. Nurhayati', idNumber: '197204121998022001', role: 'Guru', classOrUnit: 'Guru Matematika' },
+      { uid: '0009910002', name: 'Ariful Amar, S.Kom', idNumber: '199508172022031004', role: 'Tendik', classOrUnit: 'Tata Usaha & IT' }
+    ];
+
+    function getRegisteredCards() {
+      const saved = localStorage.getItem(CARDS_STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(CARDS_STORAGE_KEY, JSON.stringify(INITIAL_REGISTERED_CARDS));
+        return INITIAL_REGISTERED_CARDS;
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveRegisteredCards(cards) {
+      localStorage.setItem(CARDS_STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function getTodayDateKey() {
+      const wib = getNowWIB();
+      return `${wib.getFullYear()}-${String(wib.getMonth() + 1).padStart(2, '0')}-${String(wib.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodayLogs() {
+      const allLogs = JSON.parse(localStorage.getItem(LOGS_STORAGE_KEY) || '{}');
+      return allLogs[getTodayDateKey()] || [];
+    }
+
+    function saveTodayLogs(logs) {
+      const allLogs = JSON.parse(localStorage.getItem(LOGS_STORAGE_KEY) || '{}');
+      allLogs[getTodayDateKey()] = logs;
+      localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(allLogs));
+    }
+
+    // =========================================================================
+    // 3. JAM WIB & PENGATURAN BATAS JAM MASUK
+    // =========================================================================
+    function getNowWIB() {
+      const now = new Date();
+      return new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + (7 * 3600000));
+    }
+
+    function updateClockWIB() {
+      const wib = getNowWIB();
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const dateText = `${days[wib.getDay()]}, ${wib.getDate()} ${months[wib.getMonth()]} ${wib.getFullYear()}`;
+      const timeText = `${String(wib.getHours()).padStart(2, '0')}:${String(wib.getMinutes()).padStart(2, '0')}:${String(wib.getSeconds()).padStart(2, '0')} WIB`;
+
+      document.getElementById('liveClockWib').textContent = `${dateText} • ${timeText}`;
+      document.getElementById('todayDateLabel').textContent = dateText;
+    }
+
+    let cutoffTime = localStorage.getItem(CUTOFF_STORAGE_KEY) || '07:30';
+    document.getElementById('cutoffTimeInput').value = cutoffTime;
+    document.getElementById('cutoffDisplay').textContent = cutoffTime;
+
+    function updateCutoffTime(val) {
+      if (!val) return;
+      cutoffTime = val;
+      localStorage.setItem(CUTOFF_STORAGE_KEY, val);
+      document.getElementById('cutoffDisplay').textContent = val;
+    }
+
+    // =========================================================================
+    // 4. EFEK SUARA BEEP RFID (WEB AUDIO API - TANPA FILE MP3 EKSTERNAL)
+    // =========================================================================
+    function playBeep(type = 'success') {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.18);
+        } else if (type === 'warn') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.22);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, ctx.currentTime);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. LOGIKA PEMINDAIAN KARTU RFID
+    // =========================================================================
+    let activeTab = 'scan';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const isScan = tab === 'scan';
+      document.getElementById('panelScan').classList.toggle('hidden', !isScan);
+      document.getElementById('panelUsers').classList.toggle('hidden', isScan);
+      document.getElementById('panelUsers').classList.toggle('grid', !isScan);
+
+      document.getElementById('tabBtnScan').className = isScan
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-teal-700 text-white shadow-sm transition'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+
+      document.getElementById('tabBtnUsers').className = !isScan
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-teal-700 text-white shadow-sm transition'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+
+      if (isScan) {
+        document.getElementById('rfidUidInput').focus();
+      } else {
+        renderRegisteredTable();
+      }
+    }
+
+    // Auto-focus menjaga agar USB RFID Reader selalu siap menerima ketikan kartu
+    const rfidInput = document.getElementById('rfidUidInput');
+    document.addEventListener('click', (e) => {
+      if (activeTab !== 'scan') return;
+      if (!document.getElementById('autoFocusToggle').checked) return;
+      const tag = e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
+        rfidInput.focus();
+      }
+    });
+
+    function processRfidScan(rawUid) {
+      const uid = String(rawUid || '').trim().toUpperCase();
+      rfidInput.value = '';
+      if (!uid) return;
+
+      const cards = getRegisteredCards();
+      const person = cards.find(c => String(c.uid).toUpperCase() === uid);
+
+      const wib = getNowWIB();
+      const timeStr = `${String(wib.getHours()).padStart(2, '0')}:${String(wib.getMinutes()).padStart(2, '0')}:${String(wib.getSeconds()).padStart(2, '0')}`;
+
+      // 1. Jika UID belum terdaftar di database
+      if (!person) {
+        playBeep('error');
+        showLastScanCard({
+          statusType: 'unknown',
+          badge: 'Kartu Tidak Terdaftar',
+          time: timeStr + ' WIB',
+          name: 'UID Tidak Dikenali',
+          meta: 'Silakan daftarkan kartu ini di tab Data Kartu Terdaftar.',
+          uid: `UID: ${uid}`
+        });
+        return;
+      }
+
+      // 2. Cek apakah civitas sudah tap kartu hari ini
+      const logs = getTodayLogs();
+      const existingLog = logs.find(l => l.uid.toUpperCase() === uid);
+      if (existingLog) {
+        playBeep('warn');
+        showLastScanCard({
+          statusType: 'duplicate',
+          badge: 'Sudah Presensi',
+          time: `Tercatat pukul ${existingLog.time}`,
+          name: person.name,
+          meta: `${person.role} • ${person.classOrUnit} (${person.idNumber})`,
+          uid: `UID: ${person.uid}`
+        });
+        return;
+      }
+
+      // 3. Tentukan Tepat Waktu atau Terlambat
+      const [cutH, cutM] = cutoffTime.split(':').map(Number);
+      const nowMinutes = wib.getHours() * 60 + wib.getMinutes();
+      const cutMinutes = cutH * 60 + cutM;
+      const isLate = nowMinutes > cutMinutes;
+      const statusLabel = isLate ? 'Terlambat' : 'Tepat Waktu';
+
+      const newEntry = {
+        uid: person.uid,
+        name: person.name,
+        idNumber: person.idNumber,
+        role: person.role,
+        classOrUnit: person.classOrUnit,
+        time: timeStr,
+        status: statusLabel
+      };
+
+      logs.unshift(newEntry);
+      saveTodayLogs(logs);
+
+      playBeep(isLate ? 'warn' : 'success');
+      showLastScanCard({
+        statusType: isLate ? 'late' : 'ontime',
+        badge: statusLabel,
+        time: timeStr + ' WIB',
+        name: person.name,
+        meta: `${person.role} • ${person.classOrUnit} (${person.idNumber})`,
+        uid: `UID: ${person.uid}`
+      });
+
+      refreshAllViews();
+    }
+
+    document.getElementById('rfidScanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      processRfidScan(rfidInput.value);
+    });
+
+    function showLastScanCard({ statusType, badge, time, name, meta, uid }) {
+      const card = document.getElementById('lastScanCard');
+      const avatar = document.getElementById('lastScanAvatar');
+      const badgeEl = document.getElementById('lastScanBadge');
+
+      card.classList.remove('hidden', 'bg-emerald-50/70', 'border-emerald-200', 'bg-amber-50/70', 'border-amber-200', 'bg-rose-50/70', 'border-rose-200', 'bg-sky-50/70', 'border-sky-200');
+
+      const initials = name.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+      avatar.textContent = statusType === 'unknown' ? '?' : initials;
+
+      if (statusType === 'ontime') {
+        card.classList.add('bg-emerald-50/70', 'border-emerald-200');
+        avatar.className = 'w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
+      } else if (statusType === 'late') {
+        card.classList.add('bg-amber-50/70', 'border-amber-200');
+        avatar.className = 'w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
+      } else if (statusType === 'duplicate') {
+        card.classList.add('bg-sky-50/70', 'border-sky-200');
+        avatar.className = 'w-14 h-14 rounded-2xl bg-sky-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800';
+      } else {
+        card.classList.add('bg-rose-50/70', 'border-rose-200');
+        avatar.className = 'w-14 h-14 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800';
+      }
+
+      badgeEl.textContent = badge;
+      document.getElementById('lastScanTime').textContent = time;
+      document.getElementById('lastScanName').textContent = name;
+      document.getElementById('lastScanMeta').textContent = meta;
+      document.getElementById('lastScanUid').textContent = uid;
+    }
+
+    // =========================================================================
+    // 6. RENDER TABEL LOG, STATISTIK & TOMBOL SIMULASI
+    // =========================================================================
+    function refreshAllViews() {
+      const cards = getRegisteredCards();
+      const logs = getTodayLogs();
+
+      const onTimeCount = logs.filter(l => l.status === 'Tepat Waktu').length;
+      const lateCount = logs.filter(l => l.status === 'Terlambat').length;
+      const absentCount = Math.max(0, cards.length - logs.length);
+
+      document.getElementById('statTotalRegistered').textContent = cards.length;
+      document.getElementById('statOnTime').textContent = onTimeCount;
+      document.getElementById('statLate').textContent = lateCount;
+      document.getElementById('statAbsent').textContent = absentCount;
+
+      // Render tabel log hari ini
+      const tbody = document.getElementById('attendanceTableBody');
+      if (logs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-10 text-center text-xs text-slate-400">
+              Belum ada aktivitas tap kartu RFID hari ini.
+            </td>
+          </tr>`;
+      } else {
+        tbody.innerHTML = logs.map(item => {
+          const pillClass = item.status === 'Tepat Waktu'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-amber-50 text-amber-700 border-amber-200';
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-3.5 font-mono text-xs font-bold text-slate-700 whitespace-nowrap">${item.time}</td>
+              <td class="py-3 px-3.5">
+                <p class="font-bold text-slate-900 text-xs sm:text-sm">${item.name}</p>
+                <p class="font-mono text-[11px] text-slate-400">UID: ${item.uid} • ${item.idNumber}</p>
+              </td>
+              <td class="py-3 px-3.5 text-xs text-slate-600">
+                <span class="font-semibold">${item.classOrUnit}</span>
+                <span class="block text-[10px] text-slate-400">${item.role}</span>
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${pillClass}">
+                  ${item.status}
+                </span>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      // Render tombol simulasi cepat
+      const simContainer = document.getElementById('quickSimButtons');
+      simContainer.innerHTML = cards.slice(0, 5).map(c => `
+        <button type="button" onclick="processRfidScan('${c.uid}')"
+          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">
+          ${c.name.split(' ')[0]} (${c.uid.slice(-4)})
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. MANAJEMEN DATA KARTU RFID TERDAFTAR
+    // =========================================================================
+    document.getElementById('registerCardForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const uid = document.getElementById('regUid').value.trim().toUpperCase();
+      const name = document.getElementById('regName').value.trim();
+      const idNumber = document.getElementById('regIdNumber').value.trim();
+      const role = document.getElementById('regRole').value;
+      const classOrUnit = document.getElementById('regClass').value.trim();
+
+      const cards = getRegisteredCards();
+      if (cards.some(c => c.uid.toUpperCase() === uid)) {
+        Swal.fire({ icon: 'warning', title: 'UID Sudah Terdaftar', text: `Kartu dengan UID ${uid} sudah digunakan civitas lain.` });
+        return;
+      }
+
+      cards.unshift({ uid, name, idNumber, role, classOrUnit });
+      saveRegisteredCards(cards);
+      e.target.reset();
+      renderRegisteredTable();
+      refreshAllViews();
+
+      Swal.fire({
+        toast: true,
+        position: 'top',
+        icon: 'success',
+        title: `Kartu ${name} berhasil didaftarkan`,
+        showConfirmButton: false,
+        timer: 2000
+      });
+    });
+
+    function renderRegisteredTable(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const cards = getRegisteredCards().filter(c =>
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.uid.toLowerCase().includes(q) ||
+        c.idNumber.toLowerCase().includes(q) ||
+        c.classOrUnit.toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById('registeredTableBody');
+      if (cards.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">Data kartu tidak ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = cards.map(c => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-3.5 font-mono text-xs font-bold text-teal-700">${c.uid}</td>
+          <td class="py-3 px-3.5 font-bold text-slate-900 text-xs sm:text-sm">${c.name}</td>
+          <td class="py-3 px-3.5 font-mono text-xs text-slate-600">${c.idNumber}</td>
+          <td class="py-3 px-3.5 text-xs text-slate-600">${c.role} • <strong>${c.classOrUnit}</strong></td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap">
+            <button type="button" onclick="deleteRegisteredCard('${c.uid}')"
+              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRegisteredCard(uid) {
+      const cards = getRegisteredCards().filter(c => c.uid !== uid);
+      saveRegisteredCards(cards);
+      renderRegisteredTable(document.getElementById('searchRegisteredInput').value);
+      refreshAllViews();
+    }
+
+    // =========================================================================
+    // 8. EKSPOR CSV & RESET LOG HARIAN
+    // =========================================================================
+    function exportLogsCsv() {
+      const logs = getTodayLogs();
+      if (logs.length === 0) {
+        Swal.fire({ icon: 'info', title: 'Data Kosong', text: 'Belum ada data kehadiran untuk diekspor hari ini.' });
+        return;
+      }
+      const headers = ['Tanggal', 'Waktu_WIB', 'UID_RFID', 'Nama_Lengkap', 'NISN_NIP', 'Peran', 'Kelas_Unit', 'Status'];
+      const dateStr = getTodayDateKey();
+      const rows = logs.map(l => [dateStr, l.time, l.uid, `"${l.name}"`, `"${l.idNumber}"`, l.role, `"${l.classOrUnit}"`, l.status].join(','));
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', `Presensia_RFID_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function clearTodayLogs() {
+      Swal.fire({
+        title: 'Reset Log Hari Ini?',
+        text: 'Seluruh catatan tap kartu hari ini akan dikosongkan.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#0f766e',
+        confirmButtonText: 'Ya, Reset',
+        cancelButtonText: 'Batal'
+      }).then((res) => {
+        if (res.isConfirmed) {
+          saveTodayLogs([]);
+          document.getElementById('lastScanCard').classList.add('hidden');
+          refreshAllViews();
+        }
+      });
+    }
+
+    // Inisialisasi Awal
+    updateClockWIB();
+    setInterval(updateClockWIB, 1000);
+    refreshAllViews();
+  </script>
+</body>
+</html>
