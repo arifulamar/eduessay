@@ -5,39 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <!-- Favicon -->
-  <link rel="icon" href="https://presensi.sman1sabang.sch.id/presensia.ico" type="image/x-icon">
+  <link rel="icon" href="/tatausaha/logosman1sabang.png" type="image/png">
     
   <!-- Metadata -->
-  <meta name="description" content="Presensia adalah sebuah aplikasi untuk mencatat presensi berbasis web yang menggunakan tools berupa barcode scanner. Barcode tersebut terdapat pada kartu tiap civitas yang terhubung ke database pribadi civitas.">
-  <meta name="keywords" content="presensi, barcode, php, sekolah">
-  <meta property="og:image" content="https://presensi.sman1sabang.sch.id/thumbnail_presensia.jpg">
-  <meta property="og:title" content="Presensia sebuah aplikasi presensi berbasis web">
-  <meta property="og:description" content="Presensia adalah sebuah aplikasi untuk mencatat presensi berbasis web yang menggunakan tools berupa barcode scanner. Barcode tersebut terdapat pada kartu tiap civitas yang terhubung ke database pribadi civitas.">
-  <meta property="og:url" content="https://presensi.sman1sabang.sch.id">
+  <meta name="description" content="Presensia adalah aplikasi pencatat presensi berbasis web menggunakan pemindai barcode/QR yang terhubung ke database civitas SMA Negeri 1 Sabang.">
+  <meta name="keywords" content="presensi, barcode, qr, sekolah, sman 1 sabang, educonnect">
+  <meta property="og:title" content="Presensia — Sistem Presensi Digital SMAN 1 Sabang">
+  <meta property="og:description" content="Aplikasi presensi digital berbasis pemindaian barcode/QR untuk siswa dan tendik SMA Negeri 1 Sabang.">
+  <meta property="og:url" content="https://educonnect.my.id/presensia/">
   
   <title>Presensia | Log in</title>
 
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="admin/plugins/fontawesome-free/css/all.min.css">
-  <!-- SweetAlert2 -->
-  <link rel="stylesheet" href="admin/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css" />
+  <!-- Font Awesome & SweetAlert2 CDN (berjalan di static hosting maupun localhost) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-ring: rgba(37, 99, 235, 0.18);
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-ring: rgba(15, 118, 110, 0.18);
       --text-main: #0f172a;
       --text-muted: #64748b;
       --border-color: #cbd5e1;
       --input-bg: #f8fafc;
-      --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #e0e7ff 100%);
-      --card-bg: rgba(255, 255, 255, 0.94);
+      --bg-gradient: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 50%, #e0f2fe 100%);
+      --card-bg: rgba(255, 255, 255, 0.95);
     }
 
     * {
@@ -59,7 +57,6 @@
       overflow-x: hidden;
     }
 
-    /* Ornamen Latar Belakang */
     body::before, body::after {
       content: "";
       position: absolute;
@@ -71,14 +68,14 @@
     body::before {
       width: 320px;
       height: 320px;
-      background: rgba(59, 130, 246, 0.25);
+      background: rgba(20, 184, 166, 0.25);
       top: -60px;
       left: -60px;
     }
     body::after {
       width: 280px;
       height: 280px;
-      background: rgba(99, 102, 241, 0.2);
+      background: rgba(59, 130, 246, 0.18);
       bottom: -40px;
       right: -40px;
     }
@@ -87,13 +84,13 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: 24px;
-      padding: 2.5rem 2.25rem;
+      padding: 2.25rem 2rem;
       box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08), 0 0 1px 1px rgba(15, 23, 42, 0.03);
       animation: fadeUp 0.45s ease-out;
     }
@@ -103,21 +100,43 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      font-size: 0.78rem;
+    }
+
+    .back-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover {
+      color: var(--primary);
+    }
+
     .header-section {
       text-align: center;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.5rem;
     }
 
     .logo-wrapper {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 1rem;
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 0.9rem;
       background: #ffffff;
       border-radius: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.14);
       border: 1px solid #f1f5f9;
       transition: transform 0.25s ease;
     }
@@ -126,49 +145,48 @@
       transform: translateY(-3px);
     }
 
-    .logo-wrapper img {
-      width: 44px;
-      height: 44px;
-      object-fit: contain;
+    .logo-wrapper i {
+      font-size: 1.85rem;
+      color: var(--primary);
     }
 
     .badge-pill {
       display: inline-block;
-      background: #eff6ff;
+      background: #f0fdfa;
       color: var(--primary);
+      border: 1px solid #ccfbf1;
       font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.3rem 0.8rem;
+      font-weight: 700;
+      padding: 0.28rem 0.8rem;
       border-radius: 999px;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.5rem;
       letter-spacing: 0.02em;
     }
 
     h1 {
       font-size: 1.55rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-main);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.3rem;
     }
 
     .subtitle {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
 
-    /* Form Styling */
     .form-group {
-      margin-bottom: 1.15rem;
+      margin-bottom: 1.1rem;
       text-align: left;
     }
 
     .form-label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: #334155;
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.4rem;
     }
 
     .input-wrapper {
@@ -181,16 +199,16 @@
       position: absolute;
       left: 14px;
       color: #94a3b8;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       pointer-events: none;
       transition: color 0.2s ease;
     }
 
     .form-control {
       width: 100%;
-      padding: 0.75rem 2.75rem 0.75rem 2.65rem;
+      padding: 0.75rem 2.75rem 0.75rem 2.6rem;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text-main);
       background-color: var(--input-bg);
       border: 1px solid var(--border-color);
@@ -199,17 +217,12 @@
       transition: all 0.2s ease;
     }
 
-    .form-control::placeholder {
-      color: #94a3b8;
-    }
-
     .form-control:focus {
       background-color: #ffffff;
       border-color: var(--primary);
       box-shadow: 0 0 0 4px var(--primary-ring);
     }
 
-    .form-control:focus ~ .input-icon,
     .input-wrapper:focus-within .input-icon {
       color: var(--primary);
     }
@@ -222,8 +235,7 @@
       color: #94a3b8;
       cursor: pointer;
       padding: 4px;
-      font-size: 0.95rem;
-      transition: color 0.2s ease;
+      font-size: 0.92rem;
     }
 
     .toggle-password:hover {
@@ -232,11 +244,11 @@
 
     .btn-submit {
       width: 100%;
-      margin-top: 0.5rem;
+      margin-top: 0.35rem;
       padding: 0.82rem 1.25rem;
       font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
       color: #ffffff;
       background-color: var(--primary);
       border: none;
@@ -246,24 +258,66 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 8px 16px -4px rgba(15, 118, 110, 0.35);
       transition: all 0.2s ease;
     }
 
     .btn-submit:hover {
       background-color: var(--primary-hover);
       transform: translateY(-1px);
-      box-shadow: 0 10px 20px -4px rgba(37, 99, 235, 0.45);
     }
 
-    .btn-submit:active {
-      transform: translateY(0);
+    /* Kotak Akun Dummy */
+    .dummy-box {
+      margin-top: 1.35rem;
+      padding: 0.9rem 1rem;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .dummy-header {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dummy-chips {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .dummy-chip {
+      flex: 1;
+      min-width: 110px;
+      padding: 0.45rem 0.65rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #0f766e;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .dummy-chip:hover {
+      background: #f0fdfa;
+      border-color: #0f766e;
     }
 
     .footer-text {
-      margin-top: 1.75rem;
+      margin-top: 1.5rem;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #94a3b8;
     }
   </style>
@@ -272,16 +326,23 @@
 <body>
 
   <main class="login-container">
-    <div class="header-section">
-      <a href="https://sman1sabang.sch.id/presensi/" class="logo-wrapper" title="Beranda Presensia">
-        <img src="admin/dist/img/presensia.png" alt="Logo Presensia">
+    <div class="top-nav">
+      <a href="/" class="back-link">
+        <i class="fas fa-arrow-left"></i> Portal EduConnect
       </a>
+      <span style="color:#0f766e; font-weight:700;">Mode Demo</span>
+    </div>
+
+    <div class="header-section">
+      <div class="logo-wrapper" title="Presensia SMAN 1 Sabang">
+        <i class="fas fa-qrcode"></i>
+      </div>
       <span class="badge-pill">SMAN 1 Sabang</span>
       <h1>Presensia</h1>
       <p class="subtitle">Silakan masuk dengan akun Anda untuk memulai</p>
     </div>
 
-    <form action="config/autentikasi.php" method="post">
+    <form id="loginForm" novalidate>
       <div class="form-group">
         <label for="username" class="form-label">Username</label>
         <div class="input-wrapper">
@@ -295,7 +356,7 @@
         <div class="input-wrapper">
           <i class="fas fa-lock input-icon"></i>
           <input type="password" id="password" name="password" class="form-control" placeholder="Masukkan password" autocomplete="current-password" required>
-          <button type="button" class="toggle-password" id="togglePassword" aria-label="Tampilkan password" title="Tampilkan/Sembunyikan Password">
+          <button type="button" class="toggle-password" id="togglePassword" aria-label="Tampilkan password">
             <i class="fas fa-eye"></i>
           </button>
         </div>
@@ -307,14 +368,38 @@
       </button>
     </form>
 
-    <p class="footer-text">&copy; <?= date('Y') ?> Presensia &bull; Digital Attendance System</p>
+    <!-- Panel Akun Dummy Sekali Klik -->
+    <div class="dummy-box">
+      <div class="dummy-header">
+        <span><i class="fas fa-key" style="color:#0f766e; margin-right:4px;"></i> Akun Uji Coba (Dummy):</span>
+      </div>
+      <div class="dummy-chips">
+        <button type="button" class="dummy-chip" onclick="fillDummy('admin', 'admin123')">
+          Admin Piket
+        </button>
+        <button type="button" class="dummy-chip" onclick="fillDummy('guru', 'guru123')">
+          Guru / Wali Kelas
+        </button>
+        <button type="button" class="dummy-chip" onclick="fillDummy('scanner', 'scan123')">
+          Pos Scanner
+        </button>
+      </div>
+    </div>
+
+    <p class="footer-text">&copy; <span id="yearText"></span> Presensia &bull; Digital Attendance System</p>
   </main>
 
-  <!-- SweetAlert2 -->
-  <script src="admin/plugins/sweetalert2/sweetalert2.min.js"></script>
-
   <script>
-    // Fitur lihat/sembunyikan password
+    document.getElementById('yearText').textContent = new Date().getFullYear();
+
+    // Daftar akun dummy bawaan
+    const DUMMY_USERS = [
+      { username: 'admin', password: 'admin123', name: 'Operator Piket SMAN 1 Sabang', role: 'Administrator' },
+      { username: 'guru', password: 'guru123', name: 'Wali Kelas XII-IPA-1', role: 'Guru' },
+      { username: 'scanner', password: 'scan123', name: 'Perangkat Gerbang Utama', role: 'Scanner' }
+    ];
+
+    // Toggle lihat/sembunyikan password
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('password');
 
@@ -324,41 +409,66 @@
       this.querySelector('i').classList.toggle('fa-eye');
       this.querySelector('i').classList.toggle('fa-eye-slash');
     });
-  </script>
 
-  <?php
-  if (isset($_GET['error'])) {
-    $x = $_GET['error'];
-    if ($x == 1) {
-      echo "
-      <script>
-        var Toast = Swal.mixin({
-          toast: true,
-          position: 'top',
-          showConfirmButton: false,
-          timer: 3000
-        });
-        Toast.fire({
-          icon: 'error',
-          title: 'Login Gagal, Ulangi Lagi.'
-        });
-      </script>";
-    } else if ($x == 2) {
-      echo "
-      <script>
-        var Toast = Swal.mixin({
-          toast: true,
-          position: 'top',
-          showConfirmButton: false,
-          timer: 3000
-        });
+    // Isi otomatis kredensial dummy
+    function fillDummy(user, pass) {
+      document.getElementById('username').value = user;
+      document.getElementById('password').value = pass;
+    }
+
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top',
+      showConfirmButton: false,
+      timer: 2500
+    });
+
+    // Proses Login Dummy
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const usernameVal = document.getElementById('username').value.trim().toLowerCase();
+      const passwordVal = document.getElementById('password').value;
+
+      if (!usernameVal || !passwordVal) {
         Toast.fire({
           icon: 'warning',
           title: 'Silakan masukkan username dan password.'
         });
-      </script>";
-    }
-  }
-  ?>
+        return;
+      }
+
+      const foundUser = DUMMY_USERS.find(
+        u => u.username === usernameVal && u.password === passwordVal
+      );
+
+      if (!foundUser) {
+        Toast.fire({
+          icon: 'error',
+          title: 'Login Gagal. Gunakan salah satu akun dummy di bawah.'
+        });
+        return;
+      }
+
+      // Simpan sesi login ke localStorage agar bisa dibaca oleh halaman dashboard
+      localStorage.setItem('presensia_session', JSON.stringify({
+        username: foundUser.username,
+        name: foundUser.name,
+        role: foundUser.role,
+        loggedInAt: new Date().toISOString()
+      }));
+
+      Swal.fire({
+        icon: 'success',
+        title: `Selamat Datang, ${foundUser.name}`,
+        text: `Masuk sebagai ${foundUser.role}. Mengalihkan ke dashboard...`,
+        timer: 1500,
+        showConfirmButton: false
+      }).then(() => {
+        // Arahkan ke halaman dashboard presensia (misal dashboard.html)
+        window.location.href = 'dashboard.html';
+      });
+    });
+  </script>
 </body>
 </html>
