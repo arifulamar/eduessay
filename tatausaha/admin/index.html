@@ -348,19 +348,19 @@
 
                     <!-- Grafik Distribusi Layanan & Aksi Cepat -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        <!-- Distribusi 2 Jenis Surat -->
+                        <!-- Distribusi 3 Jenis Surat -->
                         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Distribusi 2 Jenis Layanan Surat</h3>
+                                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Distribusi 3 Jenis Layanan Surat</h3>
                                     <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan permohonan siswa aktif dan alumni SMAN 1 Sabang</p>
                                 </div>
                                 <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">TA 2026/2027</span>
                             </div>
 
-                            <div class="space-y-5">
+                            <div class="space-y-4">
                                 <!-- Bar 1: Surat Keterangan Aktif -->
-                                <div class="space-y-2">
+                                <div class="space-y-1.5">
                                     <div class="flex items-center justify-between text-xs sm:text-sm">
                                         <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                                             <span class="w-3 h-3 rounded-full bg-blue-900 dark:bg-primary-500"></span>
@@ -368,13 +368,13 @@
                                         </span>
                                         <span id="statAktifLabel" class="font-mono font-bold text-blue-900 dark:text-primary-400">0 berkas (0%)</span>
                                     </div>
-                                    <div class="w-full h-3.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                        <div id="barAktif" class="h-full rounded-full bg-gradient-to-r from-blue-950 to-primary-600 transition-all duration-500" style="width: 50%"></div>
+                                    <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                        <div id="barAktif" class="h-full rounded-full bg-gradient-to-r from-blue-950 to-primary-600 transition-all duration-500" style="width: 33%"></div>
                                     </div>
                                 </div>
 
                                 <!-- Bar 2: Surat Tidak Menerbitkan SKHUN -->
-                                <div class="space-y-2">
+                                <div class="space-y-1.5">
                                     <div class="flex items-center justify-between text-xs sm:text-sm">
                                         <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                                             <span class="w-3 h-3 rounded-full bg-amber-500"></span>
@@ -382,8 +382,22 @@
                                         </span>
                                         <span id="statNonSkhunLabel" class="font-mono font-bold text-amber-600 dark:text-amber-400">0 berkas (0%)</span>
                                     </div>
-                                    <div class="w-full h-3.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                        <div id="barNonSkhun" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-500" style="width: 50%"></div>
+                                    <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                        <div id="barNonSkhun" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-500" style="width: 33%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Bar 3: Surat Keterangan Berkelakuan Baik -->
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                                        <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                            Surat Keterangan Berkelakuan Baik
+                                        </span>
+                                        <span id="statKelakuanBaikLabel" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0 berkas (0%)</span>
+                                    </div>
+                                    <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                        <div id="barKelakuanBaik" class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-400 transition-all duration-500" style="width: 33%"></div>
                                     </div>
                                 </div>
                             </div>
@@ -455,9 +469,10 @@
                             </div>
                             <div class="md:col-span-4">
                                 <select id="filterServiceSelect" onchange="renderRequestsTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm outline-none focus:border-blue-800">
-                                    <option value="ALL">Semua Jenis Surat (2 Layanan)</option>
+                                    <option value="ALL">Semua Jenis Surat (3 Layanan)</option>
                                     <option value="surat-aktif">Surat Keterangan Aktif</option>
                                     <option value="surat-non-skhun">Surat Keterangan Tidak Menerbitkan SKHUN</option>
+                                    <option value="surat-kelakuan-baik">Surat Keterangan Berkelakuan Baik</option>
                                 </select>
                             </div>
                             <div class="md:col-span-3">
@@ -512,6 +527,7 @@
                                     <select id="offServiceId" onchange="toggleOfflineServiceFields()" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold outline-none focus:border-blue-800">
                                         <option value="surat-aktif">Surat Keterangan Aktif</option>
                                         <option value="surat-non-skhun">Surat Keterangan Tidak Menerbitkan SKHUN</option>
+                                        <option value="surat-kelakuan-baik">Surat Keterangan Berkelakuan Baik</option>
                                     </select>
                                 </div>
                                 <div>
@@ -712,7 +728,7 @@
                     </div>
                 </div>
 
-                <!-- Dinamis Aktif vs Non-SKHUN -->
+                <!-- Dinamis Aktif vs Non-SKHUN (disembunyikan untuk Surat Berkelakuan Baik) -->
                 <div id="editFieldsAktif" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Orang Tua / Wali</label>
@@ -1009,6 +1025,12 @@
             persistSyncedData();
         }
 
+        function getServiceLabelById(serviceId) {
+            if (serviceId === 'surat-non-skhun') return 'Surat Keterangan Tidak Menerbitkan SKHUN';
+            if (serviceId === 'surat-kelakuan-baik') return 'Surat Keterangan Berkelakuan Baik';
+            return 'Surat Keterangan Aktif';
+        }
+
         function normalizeRequestItem(item) {
             let status = item.status;
             if (!status) {
@@ -1016,10 +1038,11 @@
                 else if (item.step >= 2) status = 'Diproses Staf TU';
                 else status = 'Menunggu Verifikasi';
             }
+            const sId = item.serviceId || 'surat-aktif';
             return {
                 code: String(item.code || ''),
-                serviceId: item.serviceId || 'surat-aktif',
-                serviceName: item.serviceName || (item.serviceId === 'surat-non-skhun' ? 'Surat Keterangan Tidak Menerbitkan SKHUN' : 'Surat Keterangan Aktif'),
+                serviceId: sId,
+                serviceName: item.serviceName || getServiceLabelById(sId),
                 applicant: item.applicant || 'Pemohon',
                 nisn: String(item.nisn || '-'),
                 kelasOrTahun: String(item.kelasOrTahun || '-'),
@@ -1158,13 +1181,20 @@
 
             const countAktif = requestsList.filter(r => r.serviceId === 'surat-aktif').length;
             const countNonSkhun = requestsList.filter(r => r.serviceId === 'surat-non-skhun').length;
+            const countKelakuanBaik = requestsList.filter(r => r.serviceId === 'surat-kelakuan-baik').length;
+
             const pctAktif = total ? Math.round((countAktif / total) * 100) : 0;
             const pctNonSkhun = total ? Math.round((countNonSkhun / total) * 100) : 0;
+            const pctKelakuanBaik = total ? Math.round((countKelakuanBaik / total) * 100) : 0;
 
             document.getElementById('statAktifLabel').textContent = `${countAktif} berkas (${pctAktif}%)`;
             document.getElementById('barAktif').style.width = `${pctAktif}%`;
+
             document.getElementById('statNonSkhunLabel').textContent = `${countNonSkhun} berkas (${pctNonSkhun}%)`;
             document.getElementById('barNonSkhun').style.width = `${pctNonSkhun}%`;
+
+            document.getElementById('statKelakuanBaikLabel').textContent = `${countKelakuanBaik} berkas (${pctKelakuanBaik}%)`;
+            document.getElementById('barKelakuanBaik').style.width = `${pctKelakuanBaik}%`;
 
             const recentEl = document.getElementById('recentRequestsPreview');
             recentEl.innerHTML = requestsList.slice(0, 4).map(r => `
@@ -1315,9 +1345,12 @@
             if (item.serviceId === 'surat-aktif') {
                 document.getElementById('editFieldsAktif').classList.remove('hidden');
                 document.getElementById('editFieldsNonSkhun').classList.add('hidden');
-            } else {
+            } else if (item.serviceId === 'surat-non-skhun') {
                 document.getElementById('editFieldsAktif').classList.add('hidden');
                 document.getElementById('editFieldsNonSkhun').classList.remove('hidden');
+            } else {
+                document.getElementById('editFieldsAktif').classList.add('hidden');
+                document.getElementById('editFieldsNonSkhun').classList.add('hidden');
             }
 
             openModal('modalManageRequest');
@@ -1331,9 +1364,12 @@
 
             const currentItem = requestsList[idx];
             const newStatus = document.getElementById('editReqStatus').value;
-            const ortuValue = currentItem.serviceId === 'surat-aktif'
-                ? document.getElementById('editReqOrtuAktif').value.trim()
-                : document.getElementById('editReqOrtuNonSkhun').value.trim();
+            let ortuValue = '-';
+            if (currentItem.serviceId === 'surat-aktif') {
+                ortuValue = document.getElementById('editReqOrtuAktif').value.trim();
+            } else if (currentItem.serviceId === 'surat-non-skhun') {
+                ortuValue = document.getElementById('editReqOrtuNonSkhun').value.trim();
+            }
 
             requestsList[idx] = {
                 ...currentItem,
@@ -1405,11 +1441,16 @@
                 document.getElementById('offKelasTahun').placeholder = 'Contoh: XII-IPA-1';
                 document.getElementById('offFieldsAktif').classList.remove('hidden');
                 document.getElementById('offFieldsNonSkhun').classList.add('hidden');
-            } else {
+            } else if (serviceId === 'surat-non-skhun') {
                 document.getElementById('offLabelKelasTahun').textContent = 'Tahun Lulus';
                 document.getElementById('offKelasTahun').placeholder = 'Contoh: Tahun Lulus 2023';
                 document.getElementById('offFieldsAktif').classList.add('hidden');
                 document.getElementById('offFieldsNonSkhun').classList.remove('hidden');
+            } else {
+                document.getElementById('offLabelKelasTahun').textContent = 'Kelas';
+                document.getElementById('offKelasTahun').placeholder = 'Contoh: XII-IPA-1';
+                document.getElementById('offFieldsAktif').classList.add('hidden');
+                document.getElementById('offFieldsNonSkhun').classList.add('hidden');
             }
         }
 
@@ -1426,23 +1467,21 @@
             localStorage.setItem(SETTINGS_KEY, JSON.stringify(letterSettings));
             populateSettingsForm();
 
-            const ortuVal = serviceId === 'surat-aktif'
-                ? getVal('offOrtuAktif')
-                : getVal('offOrtuNonSkhun');
+            let ortuVal = '-';
+            if (serviceId === 'surat-aktif') ortuVal = getVal('offOrtuAktif') || '-';
+            else if (serviceId === 'surat-non-skhun') ortuVal = getVal('offOrtuNonSkhun') || '-';
 
             const newItem = {
                 code: newCode,
                 serviceId: serviceId,
-                serviceName: serviceId === 'surat-aktif'
-                    ? 'Surat Keterangan Aktif'
-                    : 'Surat Keterangan Tidak Menerbitkan SKHUN',
+                serviceName: getServiceLabelById(serviceId),
                 applicant: getVal('offNama'),
                 nisn: getVal('offNisn'),
                 kelasOrTahun: getVal('offKelasTahun'),
                 ttl: getVal('offTtl'),
-                ortu: ortuVal || '-',
-                pekerjaanOrtu: getVal('offPekerjaanOrtu') || '-',
-                noIjazah: getVal('offNoIjazah') || '-',
+                ortu: ortuVal,
+                pekerjaanOrtu: serviceId === 'surat-aktif' ? (getVal('offPekerjaanOrtu') || '-') : '-',
+                noIjazah: serviceId === 'surat-non-skhun' ? (getVal('offNoIjazah') || '-') : '-',
                 purpose: getVal('offKeperluan'),
                 whatsapp: getVal('offWhatsapp'),
                 submittedAt: formatIndonesianDate(),
@@ -1494,6 +1533,7 @@
             if (!data) return;
 
             const isAktif = data.serviceId === 'surat-aktif';
+            const isKelakuanBaik = data.serviceId === 'surat-kelakuan-baik';
             const tanggalSurat = formatIndonesianDate();
 
             const modalViewer = document.getElementById('modalDocumentViewer');
@@ -1505,51 +1545,79 @@
                 }
             }
 
-            const bodyHtml = isAktif ? `
-                <div class="text-center mb-6">
-                    <h3 class="text-base font-bold uppercase underline tracking-wide">SURAT KETERANGAN</h3>
-                    <p style="text-align:center; margin-bottom:16px; font-size:12pt;">Nomor : ${data.agendaNo}</p>
-                </div>
-                <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Saya yang bertanda tangan di bawah ini:</p>
-                <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-                    <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: ${letterSettings.kepsekName}</td></tr>
-                    <tr><td class="py-1" style="text-indent: 20px;">Jabatan</td><td>: Kepala Sekolah</td></tr>
-                </table>
-                <div class="text-xs sm:text-sm space-y-4 mb-6 text-justify">
-                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Dengan ini menerangkan bahwa:</p>
+            let bodyHtml = '';
+
+            if (isAktif) {
+                bodyHtml = `
+                    <div class="text-center mb-6">
+                        <h3 class="text-base font-bold uppercase underline tracking-wide">SURAT KETERANGAN</h3>
+                        <p style="text-align:center; margin-bottom:16px; font-size:12pt;">Nomor : ${data.agendaNo}</p>
+                    </div>
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Saya yang bertanda tangan di bawah ini:</p>
                     <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-                        <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
-                        <tr><td class="py-1" style="text-indent: 20px;">NISN</td><td>: ${data.nisn}</td></tr>
-                        <tr><td class="py-1" style="text-indent: 20px;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
-                        <tr><td class="py-1" style="text-indent: 20px;">Kelas / Jurusan</td><td>: ${data.kelasOrTahun}</td></tr>
-                     <!--   ${data.alamat && data.alamat !== '-' ? `<tr><td class="py-1" style="text-indent: 20px;">Alamat</td><td>: ${data.alamat}</td></tr>` : ''} -->
+                        <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: ${letterSettings.kepsekName}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Jabatan</td><td>: Kepala Sekolah</td></tr>
                     </table>
-                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Benar peserta didik tersebut adalah siswa SMA Negeri 1 Sabang Tahun Pelajaran ${letterSettings.academicYear}, dan masih <strong>Aktif</strong> sampai sekarang.</p>
-                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
-                </div>
-            ` : `
-                <div class="text-center mb-6">
-                    <h3 class="text-base font-bold uppercase underline tracking-wide">SURAT KETERANGAN</h3>
-                    <p style="text-align:center; margin-bottom:16px; font-size:12pt;">Nomor : ${data.agendaNo}</p>
-                </div>
-                <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Saya yang bertanda tangan di bawah ini:</p>
-                <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-                    <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: ${letterSettings.kepsekName}</td></tr>
-                    <tr><td class="py-1" style="text-indent: 20px;">Jabatan</td><td>: Kepala Sekolah</td></tr>
-                </table>
-                <div class="text-xs sm:text-sm space-y-4 mb-6 text-justify">
-                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Dengan ini menerangkan bahwa:</p>
+                    <div class="text-xs sm:text-sm space-y-4 mb-6 text-justify">
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Dengan ini menerangkan bahwa:</p>
+                        <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                            <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">NISN</td><td>: ${data.nisn}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Kelas / Jurusan</td><td>: ${data.kelasOrTahun}</td></tr>
+                        </table>
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Benar peserta didik tersebut adalah siswa SMA Negeri 1 Sabang Tahun Pelajaran ${letterSettings.academicYear}, dan masih <strong>Aktif</strong> sampai sekarang.</p>
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
+                    </div>
+                `;
+            } else if (isKelakuanBaik) {
+                bodyHtml = `
+                    <div class="text-center mb-6">
+                        <h3 class="text-base font-bold uppercase underline tracking-wide">SURAT KETERANGAN BERKELAKUAN BAIK</h3>
+                        <p style="text-align:center; margin-bottom:16px; font-size:12pt;">Nomor : ${data.agendaNo}</p>
+                    </div>
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Saya yang bertanda tangan di bawah ini:</p>
                     <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-                        <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
-                        <tr><td class="py-1" style="text-indent: 20px;">NISN</td><td>: ${data.nisn}</td></tr>
-                        <tr><td class="py-1" style="text-indent: 20px;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
-                        <tr><td class="py-1" style="text-indent: 20px;">Nama Orang Tua</td><td>: ${data.ortu}</td></tr>
-                        <tr><td class="py-1" style="text-indent: 20px;">Alamat</td><td>: ${data.alamat}</td></tr>
+                        <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: ${letterSettings.kepsekName}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Jabatan</td><td>: Kepala Sekolah</td></tr>
                     </table>
-                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Benar nama tersebut di atas adalah lulusan SMA Negeri 1 Sabang Tahun Pelajaran ${letterSettings.academicYear}, yang pada tahun tersebut Pemerintah hanya menerbitkan IJAZAH dan tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN).</p>
-                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
-                </div>
-            `;
+                    <div class="text-xs sm:text-sm space-y-4 mb-6 text-justify">
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Dengan ini menerangkan bahwa:</p>
+                        <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                            <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: <strong>${data.applicant}</strong></td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Kelas</td><td>: ${data.kelasOrTahun}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">NISN</td><td>: ${data.nisn}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Alamat</td><td>: ${data.alamat}</td></tr>
+                        </table>
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Benar siswa tersebut adalah siswa SMA Negeri 1 Sabang Tahun Pelajaran ${letterSettings.academicYear}, selama mengikuti proses belajar mengajar di SMA Negeri 1 Sabang yang bersangkutan tidak pernah melanggar tata tertib sekolah, melakukan tindak kriminal dan narkoba serta berkelakuan baik. Demikian surat keterangan ini dibuat untuk dipergunakan seperlunya dan atas kerjasamanya kami ucapkan terima kasih.</p>
+                    </div>
+                `;
+            } else {
+                bodyHtml = `
+                    <div class="text-center mb-6">
+                        <h3 class="text-base font-bold uppercase underline tracking-wide">SURAT KETERANGAN</h3>
+                        <p style="text-align:center; margin-bottom:16px; font-size:12pt;">Nomor : ${data.agendaNo}</p>
+                    </div>
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Saya yang bertanda tangan di bawah ini:</p>
+                    <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                        <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: ${letterSettings.kepsekName}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Jabatan</td><td>: Kepala Sekolah</td></tr>
+                    </table>
+                    <div class="text-xs sm:text-sm space-y-4 mb-6 text-justify">
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Dengan ini menerangkan bahwa:</p>
+                        <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                            <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">NISN</td><td>: ${data.nisn}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Nama Orang Tua</td><td>: ${data.ortu}</td></tr>
+                            <tr><td class="py-1" style="text-indent: 20px;">Alamat</td><td>: ${data.alamat}</td></tr>
+                        </table>
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Benar nama tersebut di atas adalah lulusan SMA Negeri 1 Sabang Tahun Pelajaran ${letterSettings.academicYear}, yang pada tahun tersebut Pemerintah hanya menerbitkan IJAZAH dan tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN).</p>
+                        <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
+                    </div>
+                `;
+            }
 
             const area = document.getElementById('printDocumentArea');
             area.classList.add('f4-sheet');
