@@ -1,810 +1,1737 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin Tata Usaha — SMA Negeri 1 Sabang</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            serif: ['"Times New Roman"', 'Times', 'serif'],
-          },
-          colors: {
-            primary: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#1d4ed8',
-              700: '#1e3a8a',
-              800: '#172554',
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel Tata Usaha — SMA Negeri 1 Sabang</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e3a8a',
+                            800: '#172554',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
             }
-          }
         }
-      }
-    };
-  </script>
-  <style>
-    @page {
-      size: 215mm 330mm;
-      margin: 12mm 18mm 15mm 18mm;
-    }
-    .f4-sheet {
-      width: 215mm;
-      min-height: 330mm;
-      padding: 12mm 18mm 15mm 18mm;
-      background: #ffffff;
-      color: #000000;
-      font-family: "Times New Roman", Times, serif;
-      box-sizing: border-box;
-    }
-    @media print {
-      html, body {
-        width: 215mm !important;
-        height: 330mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-      }
-      body * { visibility: hidden; }
-      #adminPrintArea, #adminPrintArea * { visibility: visible; }
-      #adminPrintArea {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 215mm !important;
-        min-height: 330mm !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-      }
-      .no-print { display: none !important; }
-    }
-  </style>
+    </script>
+    <style>
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(30, 58, 138, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .dark .bg-grid-pattern {
+            background-image: radial-gradient(rgba(250, 204, 21, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Pengaturan Cetak F4 Resmi */
+        @media print {
+            @page {
+                size: 215mm 330mm;
+                margin: 12mm 18mm 15mm 18mm;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #printDocumentArea, #printDocumentArea * {
+                visibility: visible;
+            }
+            #printDocumentArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-blue-900 selection:text-white">
 
-  <!-- LOGIN OVERLAY STAF TU -->
-  <div id="adminLoginOverlay" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-7 shadow-2xl space-y-5">
-      <div class="text-center space-y-2">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-950 text-amber-300 flex items-center justify-center font-extrabold text-lg shadow-md">
-          TU
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. LAYAR LOGIN ADMIN TATA USAHA SMAN 1 SABANG                         -->
+    <!-- ===================================================================== -->
+    <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-grid-pattern relative overflow-hidden">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[320px] bg-gradient-to-tr from-blue-900/20 via-amber-400/15 to-transparent blur-3xl pointer-events-none"></div>
+
+        <div class="relative w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-blue-950/10 space-y-6">
+            <!-- Header Logo SMAN 1 Sabang -->
+            <div class="text-center space-y-3">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800 p-2 flex items-center justify-center shadow-lg border border-amber-400/50">
+                    <img src="../logosman1sabang.png" alt="Logo SMAN 1 Sabang" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <!-- Fallback SVG Presisi Perisai SMAN 1 Sabang -->
+                    <svg style="display:none;" viewBox="0 0 120 132" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M60 4 L112 24 L106 84 C102 106 82 120 60 128 C38 120 18 106 14 84 L8 24 Z" fill="#1e247e" stroke="#ffffff" stroke-width="4"/>
+                        <path d="M60 10 L106 28 L100 82 C96 101 79 114 60 121 C41 114 24 101 20 82 L14 28 Z" fill="none" stroke="#111827" stroke-width="2"/>
+                        <path d="M26 32 L58 36 L58 76 L26 72 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                        <path d="M94 32 L62 36 L62 76 L94 72 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                        <path d="M40 42 C48 40 54 48 64 46 C74 44 82 52 78 62 C72 70 58 68 50 60 C44 54 38 48 40 42 Z" fill="#16a34a" stroke="#065f46" stroke-width="1.5"/>
+                        <line x1="82" y1="30" x2="54" y2="68" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                        <text x="60" y="90" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="bold" font-family="sans-serif">SMA NEGERI 1 SABANG</text>
+                        <circle cx="44" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                        <circle cx="54" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                        <circle cx="64" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                        <circle cx="74" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                        <circle cx="59" cy="105" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-800 dark:text-amber-300 border border-amber-400/40">Portal Staf Tata Usaha</span>
+                    <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white mt-2">Admin Tata Usaha</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">SMA Negeri 1 Sabang • Dinas Pendidikan Aceh</p>
+                </div>
+            </div>
+
+            <!-- Form Login -->
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username Staf TU</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="loginUsername" required placeholder="Masukkan username" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="loginPassword" required placeholder="Masukkan kata sandi" class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 font-medium">
+                    Username atau kata sandi tidak sesuai.
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 dark:hover:bg-primary-500 text-white font-bold shadow-lg flex items-center justify-center gap-2 transition">
+                    <i data-lucide="log-in" class="w-4 h-4 text-amber-400 dark:text-white"></i>
+                    <span>Masuk ke Dasbor Admin</span>
+                </button>
+            </form>
+
+            <div class="flex items-center justify-between pt-1 text-xs text-slate-500">
+                <a href="../index.html" class="inline-flex items-center gap-1.5 hover:text-blue-900 dark:hover:text-amber-400 font-medium">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Kembali ke Portal Publik</span>
+                </a>
+                <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
         </div>
-        <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">Login Staf Tata Usaha</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400">SMA Negeri 1 Sabang • Manajemen Verifikasi & Cetak Surat</p>
-      </div>
-
-      <form id="adminLoginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold mb-1.5">Username Staf</label>
-          <input type="text" id="adminUserInput" required value="admin"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1.5">Password / PIN Akses</label>
-          <input type="password" id="adminPassInput" required placeholder="Masukkan PIN Staf TU"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-        <button type="submit"
-          class="w-full py-3 rounded-xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white font-extrabold text-sm shadow-lg transition">
-          Masuk ke Dashboard TU
-        </button>
-      </form>
-
-      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-        <a href="../index.html" class="hover:text-blue-700 dark:hover:text-amber-400 font-bold">← Kembali ke Portal</a>
-        <span>Default PIN: <code class="font-mono font-bold">sman1sabang</code></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- NAVBAR ADMIN -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-800 p-1 flex items-center justify-center shadow-sm border border-slate-200 dark:border-slate-700 shrink-0">
-          <img src="../logosman1sabang.png" alt="Logo SMAN 1 Sabang" class="w-full h-full object-contain"
-               onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='../logosman1sabang.jfif';}else{this.style.display='none';}" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <span class="font-extrabold text-[13px] sm:text-base tracking-tight text-slate-900 dark:text-white block leading-snug truncate">
-            Admin Tata Usaha — SMAN 1 Sabang
-          </span>
-          <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
-            Verifikasi Berkas, Penomoran Agenda & Cetak Surat F4
-          </span>
-        </div>
-      </a>
-
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <button type="button" id="syncCloudBtn" onclick="fetchRequestsFromCloud(true)"
-          class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap transition">
-          Sinkronkan Cloud
-        </button>
-
-        <button type="button" onclick="openSettingsModal()"
-          class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
-          Pengaturan Kop
-        </button>
-
-        <button id="themeToggle" type="button" title="Ubah Tema"
-          class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 transition">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-        </button>
-
-        <button type="button" onclick="logoutAdmin()"
-          class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 whitespace-nowrap transition">
-          Keluar
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 no-print">
-
-    <!-- STATISTIK RINGKAS -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-        <p class="text-xs font-bold text-slate-500">Total Permohonan</p>
-        <p id="statTotal" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
-      </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-        <p class="text-xs font-bold text-amber-600">Menunggu Verifikasi</p>
-        <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-      </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-        <p class="text-xs font-bold text-blue-600">Sedang Diproses</p>
-        <p id="statProcess" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
-      </div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-        <p class="text-xs font-bold text-emerald-600">Selesai / Siap Diambil</p>
-        <p id="statDone" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
-      </div>
     </section>
 
-    <!-- FILTER & AKSI TABEL -->
-    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <input type="text" id="adminSearchInput" oninput="renderAdminTable()"
-            placeholder="Cari nama, NISN, atau nomor resi..."
-            class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm w-full sm:w-64" />
+    <!-- ===================================================================== -->
+    <!-- 2. DASHBOARD UTAMA ADMIN PANEL TATA USAHA SMAN 1 SABANG               -->
+    <!-- ===================================================================== -->
+    <div id="adminDashboard" class="hidden min-h-screen flex flex-col lg:flex-row">
 
-          <select id="adminServiceFilter" onchange="renderAdminTable()"
-            class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold">
-            <option value="all">Semua Jenis Surat</option>
-            <option value="surat-aktif">Surat Keterangan Aktif</option>
-            <option value="surat-non-skhun">Ket. Tidak Menerbitkan SKHUN</option>
-            <option value="surat-kelakuan-baik">Ket. Berkelakuan Baik</option>
-          </select>
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
 
-          <select id="adminStatusFilter" onchange="renderAdminTable()"
-            class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold">
-            <option value="all">Semua Status</option>
-            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
-            <option value="Sedang Diproses">Sedang Diproses</option>
-            <option value="Selesai / Siap Diambil">Selesai / Siap Diambil</option>
-          </select>
+        <!-- SIDEBAR NAVIGASI -->
+        <aside id="adminSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-blue-950 text-slate-200 flex flex-col justify-between border-r border-blue-900/80 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+            <div class="p-5 space-y-6 overflow-y-auto">
+                <!-- Brand Identitas Sekolah -->
+                <div class="flex items-center justify-between gap-2 pb-4 border-b border-blue-900">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-white/10 p-1.5 border border-amber-400/50 flex items-center justify-center shrink-0">
+                            <img src="../logosman1sabang.png" alt="Logo SMAN 1 Sabang" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <svg style="display:none;" viewBox="0 0 120 132" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M60 4 L112 24 L106 84 C102 106 82 120 60 128 C38 120 18 106 14 84 L8 24 Z" fill="#1e247e" stroke="#ffffff" stroke-width="4"/>
+                                <path d="M26 32 L58 36 L58 76 L26 72 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                                <path d="M94 32 L62 36 L62 76 L94 72 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                                <path d="M40 42 C48 40 54 48 64 46 C74 44 82 52 78 62 C72 70 58 68 50 60 C44 54 38 48 40 42 Z" fill="#16a34a" stroke="#065f46" stroke-width="1.5"/>
+                                <line x1="82" y1="30" x2="54" y2="68" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                                <text x="60" y="90" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="bold" font-family="sans-serif">SMA NEGERI 1 SABANG</text>
+                                <circle cx="44" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                                <circle cx="54" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                                <circle cx="64" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                                <circle cx="74" cy="100" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                                <circle cx="59" cy="105" r="4.5" fill="none" stroke="#facc15" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-display font-extrabold text-base text-white block leading-tight">SMAN 1 Sabang</span>
+                            <span class="text-[11px] text-amber-400 font-semibold">Admin Tata Usaha</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:bg-blue-900">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Menu Navigasi Utama -->
+                <nav class="space-y-1.5 text-xs sm:text-sm font-medium">
+                    <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-300/60 mb-2">Menu Utama</p>
+                    <button onclick="switchAdminTab('overview')" id="nav-overview" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-amber-400 text-slate-950 font-bold shadow-sm transition">
+                        <span class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ringkasan & Statistik</span>
+                    </button>
+                    <button onclick="switchAdminTab('requests')" id="nav-requests" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-blue-100 hover:bg-blue-900/70 transition">
+                        <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4"></i> Antrean Pengajuan</span>
+                        <span id="sidebarPendingBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">0</span>
+                    </button>
+                    <button onclick="switchAdminTab('offline-entry')" id="nav-offline-entry" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-blue-100 hover:bg-blue-900/70 transition">
+                        <span class="flex items-center gap-3"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Input Loket Offline</span>
+                    </button>
+                    <button onclick="switchAdminTab('settings')" id="nav-settings" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-blue-100 hover:bg-blue-900/70 transition">
+                        <span class="flex items-center gap-3"><i data-lucide="settings" class="w-4 h-4"></i> Kop & Penandatangan</span>
+                    </button>
+                </nav>
+
+                <!-- Info Sinkronisasi Google Sheets & Portal Publik -->
+                <div class="p-4 rounded-2xl bg-blue-900/60 border border-blue-800 space-y-2 text-xs">
+                    <div class="flex items-center gap-2 text-emerald-400 font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Sinkron Google Sheets</span>
+                    </div>
+                    <p class="text-[11px] text-blue-200/80 leading-relaxed">
+                        Terhubung otomatis ke database Google Sheets. Pengajuan baru dari publik & pembaruan status tersinkronisasi real-time.
+                    </p>
+                    <div class="flex items-center justify-between pt-1">
+                        <a href="../index.html" target="_blank" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-400 hover:underline">
+                            <span>Portal Publik</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                        <button type="button" onclick="syncFromCloud(true)" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 hover:underline">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            <span>Segarkan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profil Staf TU & Logout -->
+            <div class="p-4 border-t border-blue-900 bg-blue-950/90 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-bold text-xs">
+                        IR
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-white truncate">Ibu Rakhma (Staf TU)</p>
+                        <p class="text-[10px] text-blue-300 truncate">+62 813-6095-1234</p>
+                    </div>
+                </div>
+                <button onclick="handleAdminLogout()" class="w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Keluar Sesi Admin</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- KONTEN UTAMA DASHBOARD -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header Bar -->
+            <header class="sticky top-0 z-20 h-16 sm:h-20 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-8 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 id="headerPageTitle" class="font-display font-extrabold text-base sm:text-xl text-slate-900 dark:text-white">Ringkasan & Statistik Layanan</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Jl. T. Nyak Arief Ie Meulee Sukajaya Sabang, Aceh 23511</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <button onclick="syncFromCloud(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 text-xs font-semibold transition" title="Tarik Data Terbaru dari Google Sheets">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-blue-600 dark:text-amber-400"></i>
+                        <span class="hidden md:inline">Sync Sheet</span>
+                    </button>
+                    <span id="adminLiveClock" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">
+                        --:-- WIB
+                    </span>
+                    <button onclick="exportDataCSV()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 text-xs font-semibold transition" title="Unduh Rekap CSV">
+                        <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition" title="Mode Gelap/Terang">
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Workspace Area -->
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-8">
+
+                <!-- ========================================================= -->
+                <!-- TAB 1: RINGKASAN & STATISTIK                              -->
+                <!-- ========================================================= -->
+                <div id="tab-overview" class="space-y-8">
+                    <!-- 4 KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Pengajuan</p>
+                                <h3 id="kpiTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">0</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">Semua berkas masuk</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-blue-950/10 dark:bg-primary-500/20 text-blue-900 dark:text-primary-400 flex items-center justify-center">
+                                <i data-lucide="files" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Menunggu Verifikasi</p>
+                                <h3 id="kpiPending" class="font-display font-extrabold text-2xl sm:text-3xl text-amber-600 dark:text-amber-400 mt-1">0</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">Perlu tinjauan staf TU</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Diproses Staf TU</p>
+                                <h3 id="kpiProcessing" class="font-display font-extrabold text-2xl sm:text-3xl text-blue-600 dark:text-sky-400 mt-1">0</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">Penomoran & tanda tangan</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                                <i data-lucide="loader" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Selesai / Siap Diambil</p>
+                                <h3 id="kpiDone" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-600 dark:text-emerald-400 mt-1">0</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">Terbit & siap cetak</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Distribusi Layanan & Aksi Cepat -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Distribusi 2 Jenis Surat -->
+                        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Distribusi 2 Jenis Layanan Surat</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan permohonan siswa aktif dan alumni SMAN 1 Sabang</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">TA 2026/2027</span>
+                            </div>
+
+                            <div class="space-y-5">
+                                <!-- Bar 1: Surat Keterangan Aktif -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                                        <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                            <span class="w-3 h-3 rounded-full bg-blue-900 dark:bg-primary-500"></span>
+                                            Surat Keterangan Aktif Sekolah
+                                        </span>
+                                        <span id="statAktifLabel" class="font-mono font-bold text-blue-900 dark:text-primary-400">0 berkas (0%)</span>
+                                    </div>
+                                    <div class="w-full h-3.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                        <div id="barAktif" class="h-full rounded-full bg-gradient-to-r from-blue-950 to-primary-600 transition-all duration-500" style="width: 50%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Bar 2: Surat Tidak Menerbitkan SKHUN -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                                        <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                            Surat Keterangan Tidak Menerbitkan SKHUN
+                                        </span>
+                                        <span id="statNonSkhunLabel" class="font-mono font-bold text-amber-600 dark:text-amber-400">0 berkas (0%)</span>
+                                    </div>
+                                    <div class="w-full h-3.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                        <div id="barNonSkhun" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-500" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grafik Tren Harian Sederhana -->
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                                <p class="text-xs font-semibold text-slate-500 mb-3">Aktivitas Pengajuan Minggu Ini</p>
+                                <div class="grid grid-cols-6 gap-2 items-end h-24 pt-2">
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-full bg-blue-900/20 dark:bg-primary-500/20 rounded-t-lg h-10"></div><span class="text-[10px] text-slate-400">Sen</span></div>
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-full bg-blue-900/40 dark:bg-primary-500/40 rounded-t-lg h-14"></div><span class="text-[10px] text-slate-400">Sel</span></div>
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-full bg-blue-900/60 dark:bg-primary-500/60 rounded-t-lg h-16"></div><span class="text-[10px] text-slate-400">Rab</span></div>
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-full bg-amber-400 rounded-t-lg h-20"></div><span class="text-[10px] font-bold text-slate-700 dark:text-amber-400">Kam</span></div>
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-full bg-blue-900/30 dark:bg-primary-500/30 rounded-t-lg h-12"></div><span class="text-[10px] text-slate-400">Jum</span></div>
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-full bg-blue-900/25 dark:bg-primary-500/25 rounded-t-lg h-9"></div><span class="text-[10px] text-slate-400">Sab</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel Aksi Cepat & Status Loket -->
+                        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-5">
+                            <div class="space-y-4">
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Aksi Cepat Staf TU</h3>
+                                <div class="space-y-2.5">
+                                    <button onclick="switchAdminTab('requests')" class="w-full p-3.5 rounded-2xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white text-xs sm:text-sm font-bold flex items-center justify-between transition">
+                                        <span class="flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4 text-amber-400"></i> Verifikasi Antrean Surat</span>
+                                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="switchAdminTab('offline-entry')" class="w-full p-3.5 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 dark:text-amber-300 border border-amber-400/40 text-xs sm:text-sm font-bold flex items-center justify-between transition">
+                                        <span class="flex items-center gap-2.5"><i data-lucide="user-plus" class="w-4 h-4"></i> Input Pemohon Loket Offline</span>
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="exportDataJSON()" class="w-full p-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold flex items-center justify-between transition">
+                                        <span class="flex items-center gap-2.5"><i data-lucide="database" class="w-4 h-4 text-emerald-600"></i> Backup Arsip JSON</span>
+                                        <i data-lucide="download" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 text-xs space-y-1.5">
+                                <p class="font-bold text-slate-800 dark:text-slate-200">Jadwal Loket TU SMAN 1 Sabang:</p>
+                                <p class="text-slate-500 dark:text-slate-400">• Senin – Kamis & Sabtu: 07.30 – 13.30 WIB</p>
+                                <p class="text-slate-500 dark:text-slate-400">• Jumat: 07.30 – 11.45 WIB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pengajuan Terbaru Ringkas -->
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Permohonan Terbaru Masuk</h3>
+                            <button onclick="switchAdminTab('requests')" class="text-xs font-bold text-blue-900 dark:text-amber-400 hover:underline">Lihat Semua Antrean →</button>
+                        </div>
+                        <div id="recentRequestsPreview" class="divide-y divide-slate-100 dark:divide-slate-800">
+                            <!-- Dirender via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 2: ANTREAN PENGAJUAN SURAT (VERIFIKASI & CETAK)       -->
+                <!-- ========================================================= -->
+                <div id="tab-requests" class="hidden space-y-6">
+                    <!-- Filter & Pencarian Bar -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <div class="md:col-span-5 relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="filterSearchInput" oninput="renderRequestsTable()" placeholder="Cari Nama, NISN, Alamat, atau Resi..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm outline-none focus:border-blue-800">
+                            </div>
+                            <div class="md:col-span-4">
+                                <select id="filterServiceSelect" onchange="renderRequestsTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm outline-none focus:border-blue-800">
+                                    <option value="ALL">Semua Jenis Surat (2 Layanan)</option>
+                                    <option value="surat-aktif">Surat Keterangan Aktif</option>
+                                    <option value="surat-non-skhun">Surat Keterangan Tidak Menerbitkan SKHUN</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-3">
+                                <select id="filterStatusSelect" onchange="renderRequestsTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm outline-none focus:border-blue-800">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                                    <option value="Diproses Staf TU">Diproses Staf TU</option>
+                                    <option value="Selesai / Siap Diambil">Selesai / Siap Diambil</option>
+                                    <option value="Ditolak">Ditolak</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Responsif Antrean Permohonan -->
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        <th class="py-3.5 px-4">No. Resi & Waktu</th>
+                                        <th class="py-3.5 px-4">Pemohon, NISN & Alamat</th>
+                                        <th class="py-3.5 px-4">Jenis Surat & Keperluan</th>
+                                        <th class="py-3.5 px-4">No. Surat Resmi</th>
+                                        <th class="py-3.5 px-4">Status</th>
+                                        <th class="py-3.5 px-4 text-right">Aksi Staf TU</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="requestsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+                                    <!-- Dirender via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 3: INPUT PENGAJUAN MANUAL (LOKET OFFLINE)             -->
+                <!-- ========================================================= -->
+                <div id="tab-offline-entry" class="hidden max-w-3xl mx-auto">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+                        <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-400/20 text-amber-800 dark:text-amber-300">Pelayanan Langsung di Loket</span>
+                            <h3 class="font-display font-extrabold text-xl text-slate-900 dark:text-white mt-1.5">Input Permohonan Loket Offline</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Catat permohonan siswa atau alumni yang datang langsung ke ruang Tata Usaha SMAN 1 Sabang. Sistem otomatis menerbitkan nomor resi & nomor agenda surat.</p>
+                        </div>
+
+                        <form onsubmit="handleOfflineSubmit(event)" class="space-y-4 text-xs sm:text-sm">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Surat</label>
+                                    <select id="offServiceId" onchange="toggleOfflineServiceFields()" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold outline-none focus:border-blue-800">
+                                        <option value="surat-aktif">Surat Keterangan Aktif</option>
+                                        <option value="surat-non-skhun">Surat Keterangan Tidak Menerbitkan SKHUN</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Status Awal</label>
+                                    <select id="offStatus" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold outline-none focus:border-blue-800">
+                                        <option value="Selesai / Siap Diambil">Selesai / Siap Diambil (Langsung Cetak)</option>
+                                        <option value="Diproses Staf TU">Diproses Staf TU</option>
+                                        <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Lengkap Siswa / Alumni</label>
+                                    <input type="text" id="offNama" required placeholder="Nama lengkap sesuai Ijazah" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">NISN</label>
+                                    <input type="text" id="offNisn" required placeholder="Contoh: 0084910231" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tempat & Tanggal Lahir</label>
+                                    <input type="text" id="offTtl" required placeholder="Contoh: Sabang, 12 Mei 2008" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label id="offLabelKelasTahun" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kelas / Jurusan</label>
+                                    <input type="text" id="offKelasTahun" required placeholder="Contoh: XII-IPA-1" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <!-- Field Khusus Surat Aktif -->
+                            <div id="offFieldsAktif" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Orang Tua / Wali</label>
+                                    <input type="text" id="offOrtuAktif" placeholder="Nama lengkap Ayah/Ibu/Wali" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pekerjaan Orang Tua</label>
+                                    <input type="text" id="offPekerjaanOrtu" placeholder="Contoh: PNS / TNI / Polri / Wiraswasta" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <!-- Field Khusus Non-SKHUN -->
+                            <div id="offFieldsNonSkhun" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Orang Tua / Wali</label>
+                                    <input type="text" id="offOrtuNonSkhun" placeholder="Nama lengkap Ayah / Wali" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nomor Seri Ijazah</label>
+                                    <input type="text" id="offNoIjazah" placeholder="Contoh: M-SMA/K13-3/06/0041289" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Alamat Lengkap</label>
+                                    <input type="text" id="offAlamat" required placeholder="Contoh: Gampong Ie Meulee, Sabang" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">No. WhatsApp Pemohon</label>
+                                    <input type="tel" id="offWhatsapp" required placeholder="Contoh: 081360951234" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Keperluan Surat</label>
+                                <input type="text" id="offKeperluan" required placeholder="Contoh: Tunjangan Orang Tua / Seleksi TNI-Polri / Melamar Kerja" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                            </div>
+
+                            <div class="pt-3 flex justify-end">
+                                <button type="submit" class="px-6 py-3.5 rounded-2xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white font-bold shadow-lg flex items-center gap-2 transition">
+                                    <i data-lucide="save" class="w-4 h-4 text-amber-400"></i>
+                                    <span>Simpan & Terbitkan Nomor Resi</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 4: PENGATURAN KOP SURAT & PENANDATANGAN               -->
+                <!-- ========================================================= -->
+                <div id="tab-settings" class="hidden max-w-3xl mx-auto space-y-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+                        <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <h3 class="font-display font-extrabold text-xl text-slate-900 dark:text-white">Pengaturan Kop & Penandatangan Surat</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Konfigurasi pejabat penandatangan dan nomor agenda otomatis pada lembar cetak F4 SMA Negeri 1 Sabang.</p>
+                        </div>
+
+                        <form onsubmit="saveLetterSettings(event)" class="space-y-4 text-xs sm:text-sm">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Kepala Sekolah</label>
+                                    <input type="text" id="setKepsekName" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">NIP Kepala Sekolah</label>
+                                    <input type="text" id="setKepsekNip" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pangkat / Golongan</label>
+                                    <input type="text" id="setKepsekRank" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Koordinator / Kepala Tata Usaha</label>
+                                    <input type="text" id="setKaTuName" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nomor Agenda Terakhir</label>
+                                    <input type="number" id="setLastAgenda" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono outline-none focus:border-blue-800">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tahun Pelajaran Aktif</label>
+                                    <input type="text" id="setAcademicYear" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                                </div>
+                            </div>
+
+                            <div class="pt-3 flex flex-wrap items-center justify-between gap-3">
+                                <button type="button" onclick="resetDemoDatabase()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition">
+                                    Reset Cache & Tarik Sheet
+                                </button>
+                                <button type="submit" class="px-6 py-3 rounded-2xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white font-bold shadow-md transition">
+                                    Simpan Pengaturan Surat
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
         </div>
-
-        <button type="button" onclick="openFormModal()"
-          class="px-4 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-          + Buat Permohonan Baru (Loket)
-        </button>
-      </div>
-
-      <!-- TABEL PERMOHONAN -->
-      <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] font-extrabold uppercase text-slate-500">
-              <th class="py-3 px-3.5">Resi & Tanggal</th>
-              <th class="py-3 px-3.5">Pemohon</th>
-              <th class="py-3 px-3.5">Jenis Surat</th>
-              <th class="py-3 px-3.5">No. Agenda</th>
-              <th class="py-3 px-3.5">Status</th>
-              <th class="py-3 px-3.5 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="adminTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- MODAL TAMBAH / EDIT / VERIFIKASI PERMOHONAN -->
-  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <h2 id="editModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Verifikasi & Edit Data Surat</h2>
-        <button type="button" onclick="closeFormModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
-      </div>
-
-      <form id="adminEditForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input type="hidden" id="editCode" />
-
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-bold mb-1">Jenis Surat *</label>
-          <select id="editServiceId" required onchange="toggleAdminModalFields()"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
-            <option value="surat-aktif">Surat Keterangan Aktif</option>
-            <option value="surat-non-skhun">Surat Keterangan Tidak Menerbitkan SKHUN</option>
-            <option value="surat-kelakuan-baik">Surat Keterangan Berkelakuan Baik</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Nama Lengkap *</label>
-          <input type="text" id="editApplicant" required
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">NISN *</label>
-          <input type="text" id="editNisn" required
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Tempat, Tanggal Lahir *</label>
-          <input type="text" id="editTtl" required
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div>
-          <label id="editLabelKelasTahun" class="block text-xs font-bold mb-1">Kelas / Jurusan *</label>
-          <input type="text" id="editKelasTahun" required
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <!-- Field Dinamis: Orang Tua, Pekerjaan, No Ijazah, Alamat -->
-        <div id="editWrapOrtu">
-          <label class="block text-xs font-bold mb-1">Nama Orang Tua / Wali</label>
-          <input type="text" id="editOrtu"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div id="editWrapPekerjaan">
-          <label class="block text-xs font-bold mb-1">Pekerjaan Orang Tua</label>
-          <input type="text" id="editPekerjaanOrtu"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div id="editWrapIjazah" class="hidden">
-          <label class="block text-xs font-bold mb-1">No Seri Ijazah</label>
-          <input type="text" id="editNoIjazah"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div id="editWrapAlamat" class="hidden sm:col-span-2">
-          <label class="block text-xs font-bold mb-1">Alamat Lengkap</label>
-          <input type="text" id="editAlamat"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Keperluan *</label>
-          <input type="text" id="editPurpose" required
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">No. WhatsApp</label>
-          <input type="text" id="editWhatsapp"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Nomor Agenda Surat *</label>
-          <input type="text" id="editAgendaNo" required placeholder="421.3/146/SMAN1-SBG/2026"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Status Berkas *</label>
-          <select id="editStatus" required
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
-            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
-            <option value="Sedang Diproses">Sedang Diproses</option>
-            <option value="Selesai / Siap Diambil">Selesai / Siap Diambil</option>
-          </select>
-        </div>
-
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-bold mb-1">Catatan Petugas TU</label>
-          <input type="text" id="editNotes"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-
-        <div class="sm:col-span-2 flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeFormModal()"
-            class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
-            Batal
-          </button>
-          <button type="submit" id="saveEditBtn"
-            class="px-6 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white text-xs font-extrabold shadow-md">
-            Simpan Perubahan
-          </button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- MODAL PENGATURAN KOP & PENANDATANGAN -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <h2 class="text-base font-extrabold">Pengaturan Kepala Sekolah & TA</h2>
-        <button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
-      </div>
-      <form id="settingsForm" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold mb-1">Nama Kepala Sekolah</label>
-          <input type="text" id="setKepsekName" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: DETAIL, EDIT DATA & UBAH STATUS PERMOHONAN                   -->
+    <!-- ===================================================================== -->
+    <div id="modalManageRequest" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div>
+                    <span id="editModalCode" class="font-mono text-xs font-extrabold text-blue-900 dark:text-amber-400">TU-SMAN1SBG-2026-1042</span>
+                    <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Verifikasi & Kelola Permohonan</h3>
+                </div>
+                <button onclick="closeModal('modalManageRequest')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveManagedRequest(event)" class="space-y-4 text-xs sm:text-sm">
+                <input type="hidden" id="editReqCodeHidden">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Permohonan</label>
+                        <select id="editReqStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold outline-none focus:border-blue-800">
+                            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                            <option value="Diproses Staf TU">Diproses Staf TU</option>
+                            <option value="Selesai / Siap Diambil">Selesai / Siap Diambil</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor Surat Resmi (Agenda)</label>
+                        <input type="text" id="editReqAgendaNo" required placeholder="421.3/148/SMAN1-SBG/2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-semibold outline-none focus:border-blue-800">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Pemohon</label>
+                        <input type="text" id="editReqApplicant" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">NISN</label>
+                        <input type="text" id="editReqNisn" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono outline-none focus:border-blue-800">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tempat, Tanggal Lahir</label>
+                        <input type="text" id="editReqTtl" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kelas / Tahun Lulus</label>
+                        <input type="text" id="editReqKelasTahun" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                </div>
+
+                <!-- Dinamis Aktif vs Non-SKHUN -->
+                <div id="editFieldsAktif" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Orang Tua / Wali</label>
+                        <input type="text" id="editReqOrtuAktif" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pekerjaan Orang Tua</label>
+                        <input type="text" id="editReqPekerjaanOrtu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                </div>
+
+                <div id="editFieldsNonSkhun" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Orang Tua / Wali</label>
+                        <input type="text" id="editReqOrtuNonSkhun" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor Seri Ijazah</label>
+                        <input type="text" id="editReqNoIjazah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono outline-none focus:border-blue-800">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Alamat Lengkap</label>
+                        <input type="text" id="editReqAlamat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">No. WhatsApp Pemohon</label>
+                        <input type="text" id="editReqWhatsapp" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Keperluan Surat</label>
+                    <input type="text" id="editReqPurpose" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Catatan Staf TU / Alasan Penolakan (Tampil di Tracking Publik)</label>
+                    <textarea id="editReqNotes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-blue-800"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="sendWhatsAppFromModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Kirim WA</span>
+                        </button>
+                        <button type="button" onclick="previewDocFromModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Pratinjau F4</span>
+                        </button>
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white text-xs sm:text-sm font-bold shadow-md transition">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Pangkat / Golongan</label>
-          <input type="text" id="setKepsekRank" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">NIP Kepala Sekolah</label>
-          <input type="text" id="setKepsekNip" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Tahun Pelajaran Aktif</label>
-          <input type="text" id="setAcademicYear" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-950 text-white text-xs font-extrabold">Simpan</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- MODAL PRATINJAU & CETAK SURAT RESMI F4 -->
-  <div id="adminPrintModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex flex-col">
-    <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-b border-slate-800 no-print">
-      <span class="text-xs sm:text-sm font-bold">Pratinjau Cetak Resmi — Kertas F4 (215mm × 330mm)</span>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold">
-          Cetak / Simpan PDF (F4)
-        </button>
-        <button type="button" onclick="document.getElementById('adminPrintModal').classList.add('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold">
-          Tutup
-        </button>
-      </div>
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: PRATINJAU & CETAK SURAT RESMI F4 SMAN 1 SABANG               -->
+    <!-- ===================================================================== -->
+    <div id="modalDocumentViewer" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 no-print">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-emerald-600"></i>
+                    <h3 class="font-display font-bold text-base">Pratinjau Cetak F4 — SMA Negeri 1 Sabang</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4 text-amber-400 dark:text-white"></i>
+                        <span>Cetak Surat F4</span>
+                    </button>
+                    <button onclick="closeModal('modalDocumentViewer')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lembar Cetak Resmi F4 -->
+            <div id="printDocumentArea" class="bg-white text-slate-900 p-7 sm:p-10 rounded-2xl border border-slate-300 text-sm leading-relaxed font-serif">
+                <!-- Dirender via JS -->
+            </div>
+        </div>
     </div>
-    <div class="flex-1 overflow-auto p-4 sm:p-8 flex justify-center bg-slate-800/90">
-      <div id="adminPrintArea" class="f4-sheet shadow-2xl"></div>
-    </div>
-  </div>
 
-  <script>
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwExI47tNv9OFN8jlJ7IDnhZWjF10ygJlFzji9bciRxiwcuQILNQoK7GFK_pSO4tbPe/exec';
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- KONEKSI KE DATABASE GOOGLE SHEETS ---
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwExI47tNv9OFN8jlJ7IDnhZWjF10ygJlFzji9bciRxiwcuQILNQoK7GFK_pSO4tbPe/exec';
 
-    const STORAGE_KEY = 'sman1sabang_tu_requests';
-    const SETTINGS_KEY = 'sman1sabang_tu_settings';
-    const ADMIN_AUTH_KEY = 'sman1sabang_tu_admin_auth';
-
-    const DEFAULT_SETTINGS = {
-      kepsekName: 'Helmi, S.Pd, I',
-      kepsekNip: '19810120 200504 1 002',
-      kepsekRank: 'Pembina Utama Muda / IV.c',
-      academicYear: '2026/2027'
-    };
-
-    let requestsList = [];
-
-    // --- AUTENTIKASI STAF TU ---
-    function checkAdminAuth() {
-      const isLogged = sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true';
-      document.getElementById('adminLoginOverlay').classList.toggle('hidden', isLogged);
-      if (isLogged) {
-        fetchRequestsFromCloud(false);
-      }
-    }
-
-    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const pin = document.getElementById('adminPassInput').value.trim();
-      if (pin === 'sman1sabang' || pin === 'admin123') {
-        sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
-        checkAdminAuth();
-      } else {
-        alert('PIN Staf TU tidak valid.');
-      }
-    });
-
-    function logoutAdmin() {
-      sessionStorage.removeItem(ADMIN_AUTH_KEY);
-      checkAdminAuth();
-    }
-
-    function isCloudConfigured() {
-      return GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/');
-    }
-
-    function formatIndonesianDate(dateObj = new Date()) {
-      return dateObj.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-    }
-
-    // --- TARIK DATA DARI GOOGLE SHEETS CLOUD ---
-    async function fetchRequestsFromCloud(showAlert = false) {
-      const btn = document.getElementById('syncCloudBtn');
-      btn.textContent = 'Menyinkronkan...';
-      btn.disabled = true;
-
-      let loaded = [];
-      if (isCloudConfigured()) {
-        try {
-          const res = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now());
-          const json = await res.json();
-          if (json.status === 'ok' && Array.isArray(json.data)) {
-            loaded = json.data.reverse();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
-          }
-        } catch (err) {
-          console.warn('Gagal tarik cloud, gunakan lokal:', err);
+        function isCloudConfigured() {
+            return GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/');
         }
-      }
 
-      if (loaded.length === 0) {
-        loaded = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      }
-
-      requestsList = loaded;
-      renderAdminTable();
-
-      btn.textContent = 'Sinkronkan Cloud';
-      btn.disabled = false;
-      if (showAlert) alert('Data berhasil disinkronkan dengan Google Sheets.');
-    }
-
-    // --- RENDER TABEL & STATISTIK ---
-    function renderAdminTable() {
-      const q = document.getElementById('adminSearchInput').value.trim().toLowerCase();
-      const serviceFilter = document.getElementById('adminServiceFilter').value;
-      const statusFilter = document.getElementById('adminStatusFilter').value;
-
-      document.getElementById('statTotal').textContent = requestsList.length;
-      document.getElementById('statPending').textContent = requestsList.filter(r => r.status === 'Menunggu Verifikasi').length;
-      document.getElementById('statProcess').textContent = requestsList.filter(r => r.status === 'Sedang Diproses').length;
-      document.getElementById('statDone').textContent = requestsList.filter(r => r.status === 'Selesai / Siap Diambil').length;
-
-      const filtered = requestsList.filter(r => {
-        const matchQ = !q ||
-          String(r.applicant || '').toLowerCase().includes(q) ||
-          String(r.nisn || '').toLowerCase().includes(q) ||
-          String(r.code || '').toLowerCase().includes(q);
-        const matchService = serviceFilter === 'all' || r.serviceId === serviceFilter;
-        const matchStatus = statusFilter === 'all' || r.status === statusFilter;
-        return matchQ && matchService && matchStatus;
-      });
-
-      const tbody = document.getElementById('adminTableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-400">Tidak ada data permohonan surat yang sesuai filter.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(r => {
-        let serviceBadge = '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">Ket. Aktif</span>';
-        if (r.serviceId === 'surat-non-skhun') {
-          serviceBadge = '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Non-SKHUN</span>';
-        } else if (r.serviceId === 'surat-kelakuan-baik') {
-          serviceBadge = '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">Berkelakuan Baik</span>';
+        function formatIndonesianDate(dateObj = new Date()) {
+            return dateObj.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
         }
 
-        let statusPill = 'bg-amber-100 text-amber-800';
-        if (r.status === 'Sedang Diproses') statusPill = 'bg-blue-100 text-blue-800';
-        else if (r.status === 'Selesai / Siap Diambil') statusPill = 'bg-emerald-100 text-emerald-800';
+        // Tarik data terbaru dari Google Sheets saat Admin dibuka & tiap 20 detik
+        async function syncFromCloud(manualTrigger = false) {
+            if (!isCloudConfigured()) return;
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now(), {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const json = await res.json();
+                if (json && json.status === 'ok' && Array.isArray(json.data)) {
+                    const cloudRows = json.data
+                        .filter(item => item && item.code)
+                        .map(item => normalizeRequestItem(item));
 
-        const waClean = String(r.whatsapp || '').replace(/[^0-9]/g, '').replace(/^0/, '62');
-        const waLink = waClean
-          ? `<a href="https://wa.me/${waClean}?text=${encodeURIComponent(`Assalamu'alaikum ${r.applicant}, permohonan ${r.serviceName} (Resi: ${r.code}) di Tata Usaha SMA Negeri 1 Sabang berstatus: *${r.status}*.`)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px]">WA</a>`
-          : '';
-
-        return `
-          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-            <td class="py-3 px-3.5 whitespace-nowrap">
-              <div class="font-mono text-xs font-extrabold text-blue-950 dark:text-amber-400">${r.code}</div>
-              <div class="text-[11px] text-slate-400">${r.submittedAt || '-'}</div>
-            </td>
-            <td class="py-3 px-3.5">
-              <div class="font-bold text-slate-900 dark:text-white">${r.applicant}</div>
-              <div class="text-[11px] text-slate-500">NISN: ${r.nisn} • ${r.kelasOrTahun}</div>
-            </td>
-            <td class="py-3 px-3.5 whitespace-nowrap">${serviceBadge}</td>
-            <td class="py-3 px-3.5 font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${r.agendaNo || '-'}</td>
-            <td class="py-3 px-3.5 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusPill}">${r.status}</span>
-            </td>
-            <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1">
-              ${waLink}
-              <button type="button" onclick="openFormModal('${r.code}')"
-                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11px]">
-                Proses
-              </button>
-              <button type="button" onclick="renderAdminF4Letter('${r.code}')"
-                class="px-2.5 py-1.5 rounded-lg bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white font-bold text-[11px]">
-                Cetak F4
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // --- MODAL TAMBAH / EDIT ---
-    function toggleAdminModalFields() {
-      const val = document.getElementById('editServiceId').value;
-      const isAktif = val === 'surat-aktif';
-      const isNonSkhun = val === 'surat-non-skhun';
-      const isKelakuanBaik = val === 'surat-kelakuan-baik';
-
-      document.getElementById('editLabelKelasTahun').textContent = isNonSkhun ? 'Tahun Lulus SMA *' : 'Kelas / Jurusan *';
-      document.getElementById('editWrapOrtu').classList.toggle('hidden', isKelakuanBaik);
-      document.getElementById('editWrapPekerjaan').classList.toggle('hidden', !isAktif);
-      document.getElementById('editWrapIjazah').classList.toggle('hidden', !isNonSkhun);
-      document.getElementById('editWrapAlamat').classList.toggle('hidden', isAktif);
-    }
-
-    function openFormModal(code = null) {
-      const modal = document.getElementById('editModal');
-      modal.classList.remove('hidden');
-
-      if (!code) {
-        document.getElementById('editModalTitle').textContent = 'Input Permohonan Baru (Loket TU)';
-        document.getElementById('adminEditForm').reset();
-        document.getElementById('editCode').value = '';
-        const randNum = Math.floor(1050 + Math.random() * 8900);
-        document.getElementById('editAgendaNo').value = `421.3/${randNum}/SMAN1-SBG/2026`;
-        document.getElementById('editStatus').value = 'Selesai / Siap Diambil';
-        toggleAdminModalFields();
-        return;
-      }
-
-      const item = requestsList.find(r => r.code === code);
-      if (!item) return;
-
-      document.getElementById('editModalTitle').textContent = `Verifikasi Permohonan — ${item.code}`;
-      document.getElementById('editCode').value = item.code;
-      document.getElementById('editServiceId').value = item.serviceId || 'surat-aktif';
-      document.getElementById('editApplicant').value = item.applicant || '';
-      document.getElementById('editNisn').value = item.nisn || '';
-      document.getElementById('editTtl').value = item.ttl || '';
-      document.getElementById('editKelasTahun').value = item.kelasOrTahun || '';
-      document.getElementById('editOrtu').value = item.ortu && item.ortu !== '-' ? item.ortu : '';
-      document.getElementById('editPekerjaanOrtu').value = item.pekerjaanOrtu && item.pekerjaanOrtu !== '-' ? item.pekerjaanOrtu : '';
-      document.getElementById('editNoIjazah').value = item.noIjazah && item.noIjazah !== '-' ? item.noIjazah : '';
-      document.getElementById('editAlamat').value = item.alamat && item.alamat !== '-' ? item.alamat : '';
-      document.getElementById('editPurpose').value = item.purpose || '';
-      document.getElementById('editWhatsapp').value = item.whatsapp || '';
-      document.getElementById('editAgendaNo').value = item.agendaNo || '';
-      document.getElementById('editStatus').value = item.status || 'Menunggu Verifikasi';
-      document.getElementById('editNotes').value = item.notes || '';
-      toggleAdminModalFields();
-    }
-
-    function closeFormModal() {
-      document.getElementById('editModal').classList.add('hidden');
-    }
-
-    document.getElementById('adminEditForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('saveEditBtn');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      const existingCode = document.getElementById('editCode').value;
-      const serviceId = document.getElementById('editServiceId').value;
-      let serviceName = 'Surat Keterangan Aktif';
-      if (serviceId === 'surat-non-skhun') serviceName = 'Surat Keterangan Tidak Menerbitkan SKHUN';
-      else if (serviceId === 'surat-kelakuan-baik') serviceName = 'Surat Keterangan Berkelakuan Baik';
-
-      const randNum = Math.floor(1050 + Math.random() * 8900);
-      const code = existingCode || `TU-SMAN1SBG-2026-${randNum}`;
-      const existingItem = requestsList.find(r => r.code === existingCode);
-
-      const updatedItem = {
-        code: code,
-        serviceId: serviceId,
-        serviceName: serviceName,
-        applicant: document.getElementById('editApplicant').value.trim(),
-        nisn: document.getElementById('editNisn').value.trim(),
-        kelasOrTahun: document.getElementById('editKelasTahun').value.trim(),
-        ttl: document.getElementById('editTtl').value.trim(),
-        ortu: document.getElementById('editOrtu').value.trim() || '-',
-        pekerjaanOrtu: document.getElementById('editPekerjaanOrtu').value.trim() || '-',
-        noIjazah: document.getElementById('editNoIjazah').value.trim() || '-',
-        purpose: document.getElementById('editPurpose').value.trim(),
-        whatsapp: document.getElementById('editWhatsapp').value.trim(),
-        submittedAt: existingItem ? existingItem.submittedAt : formatIndonesianDate(),
-        agendaNo: document.getElementById('editAgendaNo').value.trim(),
-        status: document.getElementById('editStatus').value,
-        notes: document.getElementById('editNotes').value.trim() || 'Diverifikasi oleh Staf Tata Usaha.',
-        alamat: document.getElementById('editAlamat').value.trim() || '-'
-      };
-
-      const idx = requestsList.findIndex(r => r.code === code);
-      if (idx >= 0) requestsList[idx] = updatedItem;
-      else requestsList.unshift(updatedItem);
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(requestsList));
-      renderAdminTable();
-
-      if (isCloudConfigured()) {
-        try {
-          await fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: existingCode ? 'update' : 'create', item: updatedItem })
-          });
-        } catch (err) {
-          console.warn('Cloud sync error:', err);
+                    if (cloudRows.length > 0) {
+                        requestsList = cloudRows.reverse();
+                        persistSyncedData();
+                        refreshAllViews();
+                    }
+                    if (manualTrigger) {
+                        showToast(`Data tersinkronisasi (${cloudRows.length} baris dari Google Sheets).`, 'success');
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal sinkronisasi dari Google Sheets:', err);
+                if (manualTrigger) {
+                    showToast('Gagal terhubung ke Google Sheets. Periksa izin Deploy Web App (Anyone).', 'info');
+                }
+            }
         }
-      }
 
-      btn.disabled = false;
-      btn.textContent = 'Simpan Perubahan';
-      closeFormModal();
-    });
+        // Kirim pembaruan status / nomor agenda / input loket ke Google Sheets
+        async function pushToCloud(item, action = 'update') {
+            if (!isCloudConfigured()) return;
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: action, item: item })
+                });
+            } catch (err) {
+                console.error('Gagal mengirim update ke Google Sheets:', err);
+            }
+        }
 
-    // --- CETAK SURAT RESMI F4 ---
-    function renderAdminF4Letter(code) {
-      const data = requestsList.find(r => r.code === code);
-      if (!data) return;
+        // --- 1. KONFIGURASI STORAGE SINKRON DENGAN PORTAL PUBLIK ---
+        const STORAGE_KEY = 'sman1sabang_tu_requests';
+        const LEGACY_STORAGE_KEY = 'sman1sabang_tu_tracking_v2';
+        const SETTINGS_KEY = 'sman1sabang_tu_settings';
+        const AUTH_KEY = 'sman1sabang_tu_admin_auth';
 
-      const cfg = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
-      const isAktif = data.serviceId === 'surat-aktif';
-      const isKelakuanBaik = data.serviceId === 'surat-kelakuan-baik';
+        const DEFAULT_SETTINGS = {
+            kepsekName: 'Helmi, S.Pd, I',
+            kepsekNip: '19810120 200504 1 002',
+            kepsekRank: 'Pembina Utama Muda / IV.c',
+            kaTuName: 'Rakhma, A.Md',
+            lastAgenda: 148,
+            academicYear: '2026/2027'
+        };
 
-      let bodyHtml = '';
+        const DEFAULT_REQUESTS = [
+            {
+                code: 'TU-SMAN1SBG-2026-1042',
+                serviceId: 'surat-aktif',
+                serviceName: 'Surat Keterangan Aktif',
+                applicant: 'Cut Meutia Zahra',
+                nisn: '0084910231',
+                kelasOrTahun: 'XII-IPA-1',
+                ttl: 'Sabang, 17 Agustus 2008',
+                ortu: 'Teuku Iskandar, S.E.',
+                pekerjaanOrtu: 'PNS Pemerintah Kota Sabang',
+                noIjazah: '',
+                purpose: 'Tunjangan Orang Tua (PNS / TNI / Polri)',
+                whatsapp: '081269112233',
+                submittedAt: '18 November 2026',
+                agendaNo: '421.3/145/SMAN1-SBG/2026',
+                status: 'Selesai / Siap Diambil',
+                step: 4,
+                notes: 'Data siswa terverifikasi aktif di Dapodik SMAN 1 Sabang. Surat telah disahkan dan siap dicetak.',
+                alamat: 'Gampong Ie Meulee, Kec. Sukajaya, Sabang'
+            },
+            {
+                code: 'TU-SMAN1SBG-2026-1043',
+                serviceId: 'surat-non-skhun',
+                serviceName: 'Surat Keterangan Tidak Menerbitkan SKHUN',
+                applicant: 'Teuku Muhammad Rizki',
+                nisn: '0051294055',
+                kelasOrTahun: 'Tahun Lulus 2023',
+                ttl: 'Sabang, 22 Maret 2005',
+                ortu: 'Teuku Bahagia',
+                pekerjaanOrtu: '',
+                noIjazah: 'M-SMA/K13-3/06/0041289',
+                purpose: 'Pendaftaran Seleksi TNI / Polri',
+                whatsapp: '085277889900',
+                submittedAt: '19 November 2026',
+                agendaNo: '421.3/146/SMAN1-SBG/2026',
+                status: 'Selesai / Siap Diambil',
+                step: 4,
+                notes: 'Nomor Seri Ijazah cocok dengan Buku Induk Alumni SMAN 1 Sabang Tahun 2023. Surat siap dicetak.',
+                alamat: 'Gampong Kuta Ateuh, Kec. Sukakarya, Sabang'
+            }
+        ];
 
-      if (isAktif) {
-        bodyHtml = `
-          <div style="text-align:center; margin-bottom:20px;">
-            <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN</div>
-            <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
-          </div>
-          <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
-          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-            <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
-            <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
-          </table>
-          <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
-          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-            <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
-            <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
-            <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
-            <tr><td style="padding:3px 0;">Kelas / Jurusan</td><td>: ${data.kelasOrTahun}</td></tr>
-          </table>
-          <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar peserta didik tersebut adalah siswa SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear}, dan masih <strong>Aktif</strong> sampai sekarang.</p>
-          <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
-        `;
-      } else if (isKelakuanBaik) {
-        bodyHtml = `
-          <div style="text-align:center; margin-bottom:20px;">
-            <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN BERKELAKUAN BAIK</div>
-            <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
-          </div>
-          <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
-          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-            <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
-            <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
-          </table>
-          <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
-          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-            <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
-            <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
-            <tr><td style="padding:3px 0;">Kelas</td><td>: ${data.kelasOrTahun}</td></tr>
-            <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
-            <tr><td style="padding:3px 0;">Alamat</td><td>: ${data.alamat || '-'}</td></tr>
-          </table>
-          <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar nama tersebut di atas adalah peserta didik SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear} dan selama mengikuti proses belajar mengajar di SMA Negeri 1 Sabang yang bersangkutan tidak pernah melanggar tata tertib sekolah, melakukan tindak pidana kriminal dan narkoba serta berkelakuan baik.</p>
-        
-          <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
-        `;
-      } else {
-        bodyHtml = `
-          <div style="text-align:center; margin-bottom:20px;">
-            <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN</div>
-            <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
-          </div>
-          <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
-          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-            <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
-            <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
-          </table>
-          <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
-          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-            <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
-            <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
-            <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
-            <tr><td style="padding:3px 0;">Nama Orang Tua</td><td>: ${data.ortu || '-'}</td></tr>
-            <tr><td style="padding:3px 0;">Alamat</td><td>: ${data.alamat || '-'}</td></tr>
-          </table>
-          <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar nama tersebut di atas adalah lulusan SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear}, yang pada tahun tersebut Pemerintah hanya menerbitkan IJAZAH dan tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN).</p>
-          <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
-        `;
-      }
+        let requestsList = [];
+        let letterSettings = DEFAULT_SETTINGS;
 
-      document.getElementById('adminPrintArea').innerHTML = `
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:8px;">
-          <div style="width:82px; height:90px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
-            <img src="pancacita.png" alt="Logo Pemerintah Aceh" style="width:76px; height:88px; object-fit:contain;" />
-          </div>
-          <div style="flex:1; text-align:center; color:#000000; line-height:1.25;">
-            <div style="font-family:Arial,sans-serif; font-size:16pt; font-weight:700;">DINAS PENDIDIKAN</div>
-            <div style="font-family:Arial,sans-serif; font-size:17pt; font-weight:700; margin-top:1px;">SMA NEGERI 1 SABANG</div>
-            <div style="font-family:Calibri,Arial,sans-serif; font-size:11pt; margin-top:3px;">Jalan T. Nyak Arief Gampong Ie Meulee Kode Pos. 23521</div>
-            <div style="font-family:Calibri,Arial,sans-serif; font-size:11pt;">Telp: (0652) 21240</div>
-            <div style="font-family:Calibri,Arial,sans-serif; font-size:11pt;">Website:www.sman1sabang.sch.id Email:sman1sabang@gmail.com</div>
-          </div>
-          <div style="width:82px; height:90px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
-            <img src="../logosman1sabang.jfif" alt="Logo SMAN 1 Sabang" style="width:78px; height:88px; object-fit:contain;"
-                 onerror="this.src='../logosman1sabang.png'" />
-          </div>
-        </div>
-        <div style="border-bottom:5px solid #000000; margin-bottom:22px;"></div>
-        <div style="font-size:12pt; line-height:1.6;">${bodyHtml}</div>
-        <div style="display:flex; justify-content:flex-end; margin-top:24px; font-size:12pt;">
-          <div style="width:270px; text-align:left;">
-            <div>Sabang, ${data.submittedAt || formatIndonesianDate()}</div>
-            <div style="font-weight:bold; margin-bottom:68px;">Kepala SMA Negeri 1 Sabang,</div>
-            <div style="font-weight:bold; text-decoration:underline;">${cfg.kepsekName}</div>
-            <div>${cfg.kepsekRank}</div>
-            <div>NIP. ${cfg.kepsekNip}</div>
-          </div>
-        </div>
-      `;
-      document.getElementById('adminPrintModal').classList.remove('hidden');
-    }
+        // --- INJEKSI CSS KERTAS F4 (215mm x 330mm) UNTUK MODAL & PRINT ---
+        (function injectF4PrintStyle() {
+            if (document.getElementById('f4-dynamic-style')) return;
+            const style = document.createElement('style');
+            style.id = 'f4-dynamic-style';
+            style.textContent = `
+                #printDocumentArea.f4-sheet {
+                    width: 215mm !important;
+                    min-height: 330mm !important;
+                    max-width: none !important;
+                    padding: 12mm 18mm 15mm 18mm !important;
+                    margin: 0 auto !important;
+                    background: #ffffff !important;
+                    color: #000000 !important;
+                    box-sizing: border-box !important;
+                }
+                @media print {
+                    html, body {
+                        width: 215mm !important;
+                        height: 330mm !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        background: #ffffff !important;
+                    }
+                    #printDocumentArea.f4-sheet {
+                        width: 215mm !important;
+                        min-height: 330mm !important;
+                        padding: 0 !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        })();
 
-    // --- PENGATURAN KOP ---
-    function openSettingsModal() {
-      const cfg = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
-      document.getElementById('setKepsekName').value = cfg.kepsekName;
-      document.getElementById('setKepsekRank').value = cfg.kepsekRank;
-      document.getElementById('setKepsekNip').value = cfg.kepsekNip;
-      document.getElementById('setAcademicYear').value = cfg.academicYear;
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
+        // --- 2. SINKRONISASI DATA ANTARA LOCALSTORAGE ARRAY & OBJECT ---
+        function loadSyncedData() {
+            const savedSettings = localStorage.getItem(SETTINGS_KEY);
+            if (savedSettings) {
+                letterSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
+            }
 
-    document.getElementById('settingsForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const cfg = {
-        kepsekName: document.getElementById('setKepsekName').value.trim(),
-        kepsekRank: document.getElementById('setKepsekRank').value.trim(),
-        kepsekNip: document.getElementById('setKepsekNip').value.trim(),
-        academicYear: document.getElementById('setAcademicYear').value.trim()
-      };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg));
-      document.getElementById('settingsModal').classList.add('hidden');
-      alert('Pengaturan Kop & Kepala Sekolah berhasil disimpan.');
-    });
+            const rawMain = localStorage.getItem(STORAGE_KEY);
+            const rawLegacy = localStorage.getItem(LEGACY_STORAGE_KEY);
 
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
-    });
+            let mapByCode = {};
 
-    checkAdminAuth();
-  </script>
+            DEFAULT_REQUESTS.forEach(item => {
+                mapByCode[item.code] = item;
+            });
+
+            if (rawMain) {
+                try {
+                    const parsed = JSON.parse(rawMain);
+                    const arr = Array.isArray(parsed) ? parsed : Object.values(parsed);
+                    arr.forEach(item => {
+                        if (item && item.code) {
+                            mapByCode[item.code] = normalizeRequestItem(item);
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            if (rawLegacy) {
+                try {
+                    const parsedLegacy = JSON.parse(rawLegacy);
+                    const arrLegacy = Array.isArray(parsedLegacy) ? parsedLegacy : Object.values(parsedLegacy);
+                    arrLegacy.forEach(item => {
+                        if (item && item.code && !mapByCode[item.code]) {
+                            mapByCode[item.code] = normalizeRequestItem(item);
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            requestsList = Object.values(mapByCode).reverse();
+            persistSyncedData();
+        }
+
+        function normalizeRequestItem(item) {
+            let status = item.status;
+            if (!status) {
+                if (item.step >= 4) status = 'Selesai / Siap Diambil';
+                else if (item.step >= 2) status = 'Diproses Staf TU';
+                else status = 'Menunggu Verifikasi';
+            }
+            return {
+                code: String(item.code || ''),
+                serviceId: item.serviceId || 'surat-aktif',
+                serviceName: item.serviceName || (item.serviceId === 'surat-non-skhun' ? 'Surat Keterangan Tidak Menerbitkan SKHUN' : 'Surat Keterangan Aktif'),
+                applicant: item.applicant || 'Pemohon',
+                nisn: String(item.nisn || '-'),
+                kelasOrTahun: String(item.kelasOrTahun || '-'),
+                ttl: String(item.ttl || 'Sabang, -'),
+                ortu: String(item.ortu || '-'),
+                pekerjaanOrtu: String(item.pekerjaanOrtu || '-'),
+                noIjazah: String(item.noIjazah || '-'),
+                purpose: String(item.purpose || '-'),
+                whatsapp: String(item.whatsapp || '081360951234'),
+                submittedAt: String(item.submittedAt || formatIndonesianDate()),
+                agendaNo: String(item.agendaNo || '421.3/149/SMAN1-SBG/2026'),
+                status: status,
+                step: statusToStep(status),
+                notes: String(item.notes || ''),
+                alamat: String(item.alamat || '-')
+            };
+        }
+
+        function statusToStep(status) {
+            if (status === 'Selesai / Siap Diambil') return 4;
+            if (status === 'Diproses Staf TU') return 3;
+            if (status === 'Ditolak') return 0;
+            return 1;
+        }
+
+        function persistSyncedData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(requestsList));
+            const dictObj = {};
+            [...requestsList].reverse().forEach(req => {
+                dictObj[req.code] = req;
+            });
+            localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(dictObj));
+        }
+
+        function resetDemoDatabase() {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            localStorage.removeItem(SETTINGS_KEY);
+            letterSettings = { ...DEFAULT_SETTINGS };
+            loadSyncedData();
+            populateSettingsForm();
+            refreshAllViews();
+            syncFromCloud();
+            showToast('Cache lokal direset & data ditarik ulang dari Google Sheets.', 'info');
+        }
+
+        // --- 3. AUTENTIKASI ADMIN TATA USAHA ---
+        function checkAuthState() {
+            const isLoggedIn = sessionStorage.getItem(AUTH_KEY) === 'true';
+            if (isLoggedIn) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                refreshAllViews();
+                syncFromCloud();
+            } else {
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('adminDashboard').classList.add('hidden');
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+
+            if (user === 'admin_tu' && pass === 'sman1sabang2026') {
+                document.getElementById('loginErrorMsg').classList.add('hidden');
+                sessionStorage.setItem(AUTH_KEY, 'true');
+                checkAuthState();
+                showToast('Login berhasil. Dasbor Tata Usaha SMAN 1 Sabang aktif.', 'success');
+            } else {
+                document.getElementById('loginErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        function handleAdminLogout() {
+            sessionStorage.removeItem(AUTH_KEY);
+            checkAuthState();
+            showToast('Anda telah keluar dari sesi Admin Tata Usaha.', 'info');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('loginPassword');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        // --- 4. NAVIGASI TAB & RESPONSIVE SIDEBAR ---
+        function switchAdminTab(tabName) {
+            const tabs = ['overview', 'requests', 'offline-entry', 'settings'];
+            const titles = {
+                'overview': 'Ringkasan & Statistik Layanan',
+                'requests': 'Antrean Pengajuan Surat',
+                'offline-entry': 'Input Pengajuan Loket Offline',
+                'settings': 'Pengaturan Kop & Penandatangan'
+            };
+
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.className = 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-blue-100 hover:bg-blue-900/70 transition';
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            activeNav.className = 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-amber-400 text-slate-950 font-bold shadow-sm transition';
+            document.getElementById('headerPageTitle').textContent = titles[tabName];
+
+            if (window.innerWidth < 1024) {
+                const sb = document.getElementById('adminSidebar');
+                if (!sb.classList.contains('-translate-x-full')) {
+                    toggleSidebar();
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function toggleSidebar() {
+            const sb = document.getElementById('adminSidebar');
+            const bd = document.getElementById('sidebarBackdrop');
+            sb.classList.toggle('-translate-x-full');
+            bd.classList.toggle('hidden');
+        }
+
+        // --- 5. RENDER KPI, GRAFIK & DAFTAR TERBARU ---
+        function refreshAllViews() {
+            const total = requestsList.length;
+            const pending = requestsList.filter(r => r.status === 'Menunggu Verifikasi').length;
+            const processing = requestsList.filter(r => r.status === 'Diproses Staf TU').length;
+            const done = requestsList.filter(r => r.status === 'Selesai / Siap Diambil').length;
+
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiPending').textContent = pending;
+            document.getElementById('kpiProcessing').textContent = processing;
+            document.getElementById('kpiDone').textContent = done;
+            document.getElementById('sidebarPendingBadge').textContent = pending;
+
+            const countAktif = requestsList.filter(r => r.serviceId === 'surat-aktif').length;
+            const countNonSkhun = requestsList.filter(r => r.serviceId === 'surat-non-skhun').length;
+            const pctAktif = total ? Math.round((countAktif / total) * 100) : 0;
+            const pctNonSkhun = total ? Math.round((countNonSkhun / total) * 100) : 0;
+
+            document.getElementById('statAktifLabel').textContent = `${countAktif} berkas (${pctAktif}%)`;
+            document.getElementById('barAktif').style.width = `${pctAktif}%`;
+            document.getElementById('statNonSkhunLabel').textContent = `${countNonSkhun} berkas (${pctNonSkhun}%)`;
+            document.getElementById('barNonSkhun').style.width = `${pctNonSkhun}%`;
+
+            const recentEl = document.getElementById('recentRequestsPreview');
+            recentEl.innerHTML = requestsList.slice(0, 4).map(r => `
+                <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-xs font-extrabold text-blue-900 dark:text-amber-400">${r.code}</span>
+                            ${getStatusBadgeHtml(r.status)}
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${r.applicant} <span class="font-normal text-slate-500">(${r.kelasOrTahun})</span></p>
+                        <p class="text-xs text-slate-500">${r.serviceName} • ${r.alamat && r.alamat !== '-' ? r.alamat : r.purpose}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openManageModal('${r.code}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-950 hover:text-white dark:bg-slate-800 dark:hover:bg-primary-600 text-xs font-semibold transition">
+                            Kelola
+                        </button>
+                        <button onclick="openOfficialDoc('${r.code}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-emerald-500/15 dark:text-emerald-300 text-xs font-semibold transition">
+                            Cetak F4
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            renderRequestsTable();
+            lucide.createIcons();
+        }
+
+        function getStatusBadgeHtml(status) {
+            if (status === 'Selesai / Siap Diambil') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">${status}</span>`;
+            }
+            if (status === 'Diproses Staf TU') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">${status}</span>`;
+            }
+            if (status === 'Ditolak') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">${status}</span>`;
+            }
+            return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${status}</span>`;
+        }
+
+        // --- 6. RENDER TABEL ANTREAN PENGAJUAN ---
+        function renderRequestsTable() {
+            const q = document.getElementById('filterSearchInput').value.trim().toLowerCase();
+            const serviceFilter = document.getElementById('filterServiceSelect').value;
+            const statusFilter = document.getElementById('filterStatusSelect').value;
+
+            const filtered = requestsList.filter(r => {
+                const matchSearch = !q ||
+                    r.applicant.toLowerCase().includes(q) ||
+                    r.nisn.toLowerCase().includes(q) ||
+                    r.code.toLowerCase().includes(q) ||
+                    (r.alamat && r.alamat.toLowerCase().includes(q));
+                const matchService = serviceFilter === 'ALL' || r.serviceId === serviceFilter;
+                const matchStatus = statusFilter === 'ALL' || r.status === statusFilter;
+                return matchSearch && matchService && matchStatus;
+            });
+
+            const tbody = document.getElementById('requestsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-xs text-slate-500">
+                            Tidak ada data permohonan surat yang sesuai dengan filter pencarian.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition">
+                    <td class="py-3.5 px-4 align-top">
+                        <span class="font-mono text-xs font-extrabold text-blue-900 dark:text-amber-400 block">${r.code}</span>
+                        <span class="text-[11px] text-slate-400">${r.submittedAt}</span>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <p class="font-bold text-slate-900 dark:text-white">${r.applicant}</p>
+                        <p class="text-[11px] font-mono text-slate-500">NISN: ${r.nisn} • ${r.kelasOrTahun}</p>
+                        ${r.alamat && r.alamat !== '-' ? `<p class="text-[11px] text-slate-400 mt-0.5">Alamat: ${r.alamat}</p>` : ''}
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <span class="inline-block font-semibold text-slate-800 dark:text-slate-200">${r.serviceName}</span>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Keperluan: ${r.purpose}</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top font-mono text-xs text-slate-700 dark:text-slate-300">
+                        ${r.agendaNo}
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        ${getStatusBadgeHtml(r.status)}
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-right">
+                        <div class="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                            ${r.status !== 'Selesai / Siap Diambil' ? `
+                                <button onclick="quickApproveRequest('${r.code}')" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-emerald-500/15 dark:text-emerald-300 transition" title="Setujui & Tandai Selesai">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                            <button onclick="openManageModal('${r.code}')" class="p-2 rounded-xl bg-blue-950/10 hover:bg-blue-950 text-blue-900 hover:text-white dark:bg-primary-500/20 dark:text-primary-300 transition" title="Detail & Edit Data">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="sendWhatsAppNotification('${r.code}')" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:text-emerald-300 transition" title="Kirim Notifikasi WhatsApp">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openOfficialDoc('${r.code}')" class="p-2 rounded-xl bg-amber-400/20 hover:bg-amber-500 text-amber-800 hover:text-slate-950 dark:text-amber-300 transition" title="Pratinjau & Cetak Surat F4">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- 7. AKSI KELOLA, VERIFIKASI & NOTIFIKASI WHATSAPP ---
+        function quickApproveRequest(code) {
+            const idx = requestsList.findIndex(r => r.code === code);
+            if (idx === -1) return;
+            requestsList[idx].status = 'Selesai / Siap Diambil';
+            requestsList[idx].step = 4;
+            requestsList[idx].notes = `Diverifikasi dan disahkan oleh Staf Tata Usaha SMAN 1 Sabang. Surat resmi (${requestsList[idx].agendaNo}) siap dicetak/diambil.`;
+            persistSyncedData();
+            pushToCloud(requestsList[idx], 'update');
+            refreshAllViews();
+            showToast(`Resi ${code} disetujui & siap dicetak!`, 'success');
+        }
+
+        function openManageModal(code) {
+            const item = requestsList.find(r => r.code === code);
+            if (!item) return;
+
+            document.getElementById('editReqCodeHidden').value = item.code;
+            document.getElementById('editModalCode').textContent = `${item.code} • ${item.serviceName}`;
+            document.getElementById('editReqStatus').value = item.status;
+            document.getElementById('editReqAgendaNo').value = item.agendaNo;
+            document.getElementById('editReqApplicant').value = item.applicant;
+            document.getElementById('editReqNisn').value = item.nisn;
+            document.getElementById('editReqTtl').value = item.ttl;
+            document.getElementById('editReqKelasTahun').value = item.kelasOrTahun;
+            document.getElementById('editReqOrtuAktif').value = item.ortu && item.ortu !== '-' ? item.ortu : '';
+            document.getElementById('editReqOrtuNonSkhun').value = item.ortu && item.ortu !== '-' ? item.ortu : '';
+            document.getElementById('editReqPekerjaanOrtu').value = item.pekerjaanOrtu && item.pekerjaanOrtu !== '-' ? item.pekerjaanOrtu : '';
+            document.getElementById('editReqNoIjazah').value = item.noIjazah && item.noIjazah !== '-' ? item.noIjazah : '';
+            document.getElementById('editReqAlamat').value = item.alamat && item.alamat !== '-' ? item.alamat : '';
+            document.getElementById('editReqPurpose').value = item.purpose;
+            document.getElementById('editReqWhatsapp').value = item.whatsapp;
+            document.getElementById('editReqNotes').value = item.notes;
+
+            if (item.serviceId === 'surat-aktif') {
+                document.getElementById('editFieldsAktif').classList.remove('hidden');
+                document.getElementById('editFieldsNonSkhun').classList.add('hidden');
+            } else {
+                document.getElementById('editFieldsAktif').classList.add('hidden');
+                document.getElementById('editFieldsNonSkhun').classList.remove('hidden');
+            }
+
+            openModal('modalManageRequest');
+        }
+
+        function saveManagedRequest(e) {
+            e.preventDefault();
+            const code = document.getElementById('editReqCodeHidden').value;
+            const idx = requestsList.findIndex(r => r.code === code);
+            if (idx === -1) return;
+
+            const currentItem = requestsList[idx];
+            const newStatus = document.getElementById('editReqStatus').value;
+            const ortuValue = currentItem.serviceId === 'surat-aktif'
+                ? document.getElementById('editReqOrtuAktif').value.trim()
+                : document.getElementById('editReqOrtuNonSkhun').value.trim();
+
+            requestsList[idx] = {
+                ...currentItem,
+                status: newStatus,
+                step: statusToStep(newStatus),
+                agendaNo: document.getElementById('editReqAgendaNo').value.trim(),
+                applicant: document.getElementById('editReqApplicant').value.trim(),
+                nisn: document.getElementById('editReqNisn').value.trim(),
+                ttl: document.getElementById('editReqTtl').value.trim(),
+                kelasOrTahun: document.getElementById('editReqKelasTahun').value.trim(),
+                ortu: ortuValue || '-',
+                pekerjaanOrtu: document.getElementById('editReqPekerjaanOrtu').value.trim() || '-',
+                noIjazah: document.getElementById('editReqNoIjazah').value.trim() || '-',
+                alamat: document.getElementById('editReqAlamat').value.trim() || '-',
+                purpose: document.getElementById('editReqPurpose').value.trim(),
+                whatsapp: document.getElementById('editReqWhatsapp').value.trim(),
+                notes: document.getElementById('editReqNotes').value.trim()
+            };
+
+            persistSyncedData();
+            pushToCloud(requestsList[idx], 'update');
+            refreshAllViews();
+            closeModal('modalManageRequest');
+            showToast(`Perubahan data & status ${code} berhasil disimpan.`, 'success');
+        }
+
+        function sendWhatsAppNotification(code) {
+            const item = requestsList.find(r => r.code === code);
+            if (!item) return;
+
+            let cleanPhone = item.whatsapp.replace(/\D/g, '');
+            if (cleanPhone.startsWith('0')) {
+                cleanPhone = '62' + cleanPhone.slice(1);
+            } else if (!cleanPhone.startsWith('62')) {
+                cleanPhone = '62' + cleanPhone;
+            }
+
+            const msg = encodeURIComponent(
+                `Assalamu'alaikum Wr. Wb.\n` +
+                `Halo *${item.applicant}*,\n\n` +
+                `Informasi dari *Tata Usaha SMA Negeri 1 Sabang* terkait permohonan administrasi Anda:\n` +
+                `• Nomor Resi: *${item.code}*\n` +
+                `• Jenis Surat: *${item.serviceName}*\n` +
+                `• Nomor Agenda Surat: ${item.agendaNo}\n` +
+                `• Status Terkini: *${item.status}*\n` +
+                `• Catatan TU: ${item.notes || '-'}\n\n` +
+                `Anda dapat melacak & mencetak surat melalui Portal Tata Usaha SMAN 1 Sabang atau mengambil berkas fisik di Loket TU pada jam operasional.\n` +
+                `Terima kasih.\n_Helpdesk TU SMAN 1 Sabang (+62 813-6095-1234)_`
+            );
+
+            window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function sendWhatsAppFromModal() {
+            const code = document.getElementById('editReqCodeHidden').value;
+            sendWhatsAppNotification(code);
+        }
+
+        function previewDocFromModal() {
+            const code = document.getElementById('editReqCodeHidden').value;
+            openOfficialDoc(code);
+        }
+
+        // --- 8. INPUT PENGAJUAN MANUAL (LOKET OFFLINE) ---
+        function toggleOfflineServiceFields() {
+            const serviceId = document.getElementById('offServiceId').value;
+            if (serviceId === 'surat-aktif') {
+                document.getElementById('offLabelKelasTahun').textContent = 'Kelas / Jurusan';
+                document.getElementById('offKelasTahun').placeholder = 'Contoh: XII-IPA-1';
+                document.getElementById('offFieldsAktif').classList.remove('hidden');
+                document.getElementById('offFieldsNonSkhun').classList.add('hidden');
+            } else {
+                document.getElementById('offLabelKelasTahun').textContent = 'Tahun Lulus';
+                document.getElementById('offKelasTahun').placeholder = 'Contoh: Tahun Lulus 2023';
+                document.getElementById('offFieldsAktif').classList.add('hidden');
+                document.getElementById('offFieldsNonSkhun').classList.remove('hidden');
+            }
+        }
+
+        function handleOfflineSubmit(e) {
+            e.preventDefault();
+            const getVal = (id) => (document.getElementById(id)?.value || '').trim();
+
+            const serviceId = getVal('offServiceId') || 'surat-aktif';
+            const status = getVal('offStatus') || 'Selesai / Siap Diambil';
+            const randomNum = Math.floor(2000 + Math.random() * 7999);
+            const newCode = `TU-SMAN1SBG-2026-${randomNum}`;
+
+            letterSettings.lastAgenda += 1;
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(letterSettings));
+            populateSettingsForm();
+
+            const ortuVal = serviceId === 'surat-aktif'
+                ? getVal('offOrtuAktif')
+                : getVal('offOrtuNonSkhun');
+
+            const newItem = {
+                code: newCode,
+                serviceId: serviceId,
+                serviceName: serviceId === 'surat-aktif'
+                    ? 'Surat Keterangan Aktif'
+                    : 'Surat Keterangan Tidak Menerbitkan SKHUN',
+                applicant: getVal('offNama'),
+                nisn: getVal('offNisn'),
+                kelasOrTahun: getVal('offKelasTahun'),
+                ttl: getVal('offTtl'),
+                ortu: ortuVal || '-',
+                pekerjaanOrtu: getVal('offPekerjaanOrtu') || '-',
+                noIjazah: getVal('offNoIjazah') || '-',
+                purpose: getVal('offKeperluan'),
+                whatsapp: getVal('offWhatsapp'),
+                submittedAt: formatIndonesianDate(),
+                agendaNo: `421.3/${letterSettings.lastAgenda}/SMAN1-SBG/2026`,
+                status: status,
+                step: statusToStep(status),
+                notes: 'Diinput langsung melalui Loket Pelayanan Offline Tata Usaha SMA Negeri 1 Sabang.',
+                alamat: getVal('offAlamat') || '-'
+            };
+
+            requestsList.unshift(newItem);
+            persistSyncedData();
+            pushToCloud(newItem, 'create');
+            refreshAllViews();
+            e.target.reset();
+            toggleOfflineServiceFields();
+
+            showToast(`Permohonan loket berhasil dicatat dengan resi ${newCode}`, 'success');
+            openOfficialDoc(newCode);
+        }
+
+        // --- 9. PENGATURAN KOP & PENANDATANGAN ---
+        function populateSettingsForm() {
+            document.getElementById('setKepsekName').value = letterSettings.kepsekName;
+            document.getElementById('setKepsekNip').value = letterSettings.kepsekNip;
+            document.getElementById('setKepsekRank').value = letterSettings.kepsekRank;
+            document.getElementById('setKaTuName').value = letterSettings.kaTuName;
+            document.getElementById('setLastAgenda').value = letterSettings.lastAgenda;
+            document.getElementById('setAcademicYear').value = letterSettings.academicYear;
+        }
+
+        function saveLetterSettings(e) {
+            e.preventDefault();
+            letterSettings = {
+                kepsekName: document.getElementById('setKepsekName').value.trim(),
+                kepsekNip: document.getElementById('setKepsekNip').value.trim(),
+                kepsekRank: document.getElementById('setKepsekRank').value.trim(),
+                kaTuName: document.getElementById('setKaTuName').value.trim(),
+                lastAgenda: parseInt(document.getElementById('setLastAgenda').value, 10) || 148,
+                academicYear: document.getElementById('setAcademicYear').value.trim()
+            };
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(letterSettings));
+            showToast('Pengaturan kop & penandatangan surat resmi berhasil disimpan.', 'success');
+        }
+
+        // --- 10. PRATINJAU & CETAK SURAT RESMI UKURAN F4 (215mm x 330mm) ---
+        function openOfficialDoc(code) {
+            const data = requestsList.find(r => r.code === code);
+            if (!data) return;
+
+            const isAktif = data.serviceId === 'surat-aktif';
+            const tanggalSurat = formatIndonesianDate();
+
+            const modalViewer = document.getElementById('modalDocumentViewer');
+            if (modalViewer) {
+                const dialogBox = modalViewer.firstElementChild;
+                if (dialogBox) {
+                    dialogBox.classList.remove('max-w-3xl', 'max-w-4xl');
+                    dialogBox.classList.add('max-w-[235mm]', 'w-full');
+                }
+            }
+
+            const bodyHtml = isAktif ? `
+                <div class="text-center mb-6">
+                    <h3 class="text-base font-bold uppercase underline tracking-wide">SURAT KETERANGAN</h3>
+                    <p style="text-align:center; margin-bottom:16px; font-size:12pt;">Nomor : ${data.agendaNo}</p>
+                </div>
+                <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Saya yang bertanda tangan di bawah ini:</p>
+                <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                    <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: ${letterSettings.kepsekName}</td></tr>
+                    <tr><td class="py-1" style="text-indent: 20px;">Jabatan</td><td>: Kepala Sekolah</td></tr>
+                </table>
+                <div class="text-xs sm:text-sm space-y-4 mb-6 text-justify">
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Dengan ini menerangkan bahwa:</p>
+                    <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                        <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">NISN</td><td>: ${data.nisn}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Kelas / Jurusan</td><td>: ${data.kelasOrTahun}</td></tr>
+                     <!--   ${data.alamat && data.alamat !== '-' ? `<tr><td class="py-1" style="text-indent: 20px;">Alamat</td><td>: ${data.alamat}</td></tr>` : ''} -->
+                    </table>
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Benar peserta didik tersebut adalah siswa SMA Negeri 1 Sabang Tahun Pelajaran ${letterSettings.academicYear}, dan masih <strong>Aktif</strong> sampai sekarang.</p>
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
+                </div>
+            ` : `
+                <div class="text-center mb-6">
+                    <h3 class="text-base font-bold uppercase underline tracking-wide">SURAT KETERANGAN</h3>
+                    <p style="text-align:center; margin-bottom:16px; font-size:12pt;">Nomor : ${data.agendaNo}</p>
+                </div>
+                <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Saya yang bertanda tangan di bawah ini:</p>
+                <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                    <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama</td><td>: ${letterSettings.kepsekName}</td></tr>
+                    <tr><td class="py-1" style="text-indent: 20px;">Jabatan</td><td>: Kepala Sekolah</td></tr>
+                </table>
+                <div class="text-xs sm:text-sm space-y-4 mb-6 text-justify">
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt;">Dengan ini menerangkan bahwa:</p>
+                    <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+                        <tr><td class="py-1 w-48" style="text-indent: 20px;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">NISN</td><td>: ${data.nisn}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Nama Orang Tua</td><td>: ${data.ortu}</td></tr>
+                        <tr><td class="py-1" style="text-indent: 20px;">Alamat</td><td>: ${data.alamat}</td></tr>
+                    </table>
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Benar nama tersebut di atas adalah lulusan SMA Negeri 1 Sabang Tahun Pelajaran ${letterSettings.academicYear}, yang pada tahun tersebut Pemerintah hanya menerbitkan IJAZAH dan tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN).</p>
+                    <p style="text-align:justify; margin-bottom:16px; font-size:12pt; text-indent: 40px; line-height: 2;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
+                </div>
+            `;
+
+            const area = document.getElementById('printDocumentArea');
+            area.classList.add('f4-sheet');
+            area.innerHTML = `
+                <!-- KOP SURAT RESMI -->
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px;">
+                    <div style="width: 105px; height: 115px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                        <img src="../pancacita.png" alt="Logo Pemerintah Aceh"
+                             style="width: 105px; height: 115px; object-fit: contain;"
+                             onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='pancacita.png';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
+                        <svg style="display:none; width: 72px; height: 84px;" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M100 8 L182 42 L194 198 L6 198 L18 42 Z" fill="#ffffff" stroke="#0b7a3e" stroke-width="7"/>
+                            <path d="M12 162 L55 144 L86 158 L86 195 L10 195 Z" fill="#0b7a3e"/>
+                            <path d="M188 162 L145 144 L114 158 L114 195 L190 195 Z" fill="#0b7a3e"/>
+                            <rect x="92" y="65" width="16" height="105" fill="#0b7a3e"/>
+                            <rect x="97" y="72" width="6" height="92" fill="#facc15"/>
+                            <rect x="10" y="178" width="180" height="18" fill="#0b7a3e"/>
+                            <text x="100" y="191" font-family="Arial" font-size="13" font-weight="bold" fill="#facc15" text-anchor="middle">PANCACITA</text>
+                        </svg>
+                    </div>
+
+                    <div style="flex: 1; text-align: center; color: #000000; line-height: 1.25;">
+                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1px;">
+                            PEMERINTAH ACEH
+                        </div>
+                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1px;">
+                            DINAS PENDIDIKAN
+                        </div>
+                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1px; margin-top: 1px;">
+                            SMA NEGERI 1 SABANG
+                        </div>
+                        <div style="font-family: Calibri, Arial, sans-serif; font-size: 10pt; font-weight: 400; margin-top: 1px;">
+                            Jalan T. Nyak Arief Gampong Ie Meulee Kode Pos. 23521
+                        </div>
+                        <div style="font-family: Calibri, Arial, sans-serif; font-size: 10pt; font-weight: 400;">
+                            Telp: (0652) 21240
+                        </div>
+                        <div style="font-family: Calibri, Arial, sans-serif; font-size: 10pt; font-weight: 400;">
+                            Website:www.sman1sabang.sch.id Email:sman1sabang@gmail.com
+                        </div>
+                    </div>
+
+                    <div style="width: 105px; height: 115px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                        <img src="../logosman1sabang.png" alt="Logo SMAN 1 Sabang"
+                             style="width: 115px; height: 125px; object-fit: contain;"
+                             onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logosman1sabang.png';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
+                        <svg style="display:none; width: 74px; height: 84px;" viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M60 6 L108 26 C108 78 94 108 60 126 C26 108 12 78 12 26 Z" fill="#1e298b" stroke="#111827" stroke-width="4"/>
+                            <text x="60" y="90" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="bold" font-family="sans-serif">SMA NEGERI 1 SABANG</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <div style="border-bottom: 5px solid #000000; margin-bottom: 22px;"></div>
+
+                ${bodyHtml}
+
+                <!-- TANDA TANGAN, STEMPEL DIGITAL & QR VERIFIKASI -->
+                <div class="flex items-end justify-between pt-6 font-sans">
+                    <div class="flex items-center gap-3 p-2.5 border border-slate-300 rounded-xl bg-slate-50 max-w-[270px]">
+                        <svg viewBox="0 0 36 36" class="w-12 h-12 shrink-0 fill-slate-900">
+                            <rect x="2" y="2" width="10" height="10" fill="none" stroke="#0f172a" stroke-width="2"/>
+                            <rect x="5" y="5" width="4" height="4"/>
+                            <rect x="24" y="2" width="10" height="10" fill="none" stroke="#0f172a" stroke-width="2"/>
+                            <rect x="27" y="5" width="4" height="4"/>
+                            <rect x="2" y="24" width="10" height="10" fill="none" stroke="#0f172a" stroke-width="2"/>
+                            <rect x="5" y="27" width="4" height="4"/>
+                            <rect x="15" y="4" width="4" height="4"/>
+                            <rect x="15" y="12" width="6" height="6"/>
+                            <rect x="24" y="16" width="4" height="6"/>
+                            <rect x="16" y="24" width="6" height="4"/>
+                            <rect x="26" y="26" width="6" height="6"/>
+                        </svg>
+                        <div class="text-[10px] text-slate-600 leading-tight">
+                            <p class="font-bold text-slate-900">VERIFIKASI RESMI TU</p>
+                            <p class="font-mono font-bold text-blue-900 mt-0.5">${data.code}</p>
+                            <p class="mt-0.5">Arsip sah Tata Usaha SMA Negeri 1 Sabang.</p>
+                        </div>
+                    </div>
+
+                    <div class="relative text-xs font-serif text-left w-64">
+                        <p style="margin-bottom:10px; font-size:12pt;">Sabang, ${tanggalSurat}</p>
+                        <p class="font-bold mb-16" style="margin-bottom:100px; font-size:12pt;">Kepala SMA Negeri 1 Sabang,</p>
+                        <p class="font-bold underline" style="margin-bottom:10px; font-size:12pt;">${letterSettings.kepsekName}</p>
+                        <p style="margin-bottom:10px; font-size:12pt;">${letterSettings.kepsekRank}</p>
+                        <p style="margin-bottom:10px; font-size:12pt;">NIP. ${letterSettings.kepsekNip}</p>
+                    </div>
+                </div>
+            `;
+
+            openModal('modalDocumentViewer');
+        }
+
+        // --- 11. EXPORT CSV & JSON ---
+        function exportDataCSV() {
+            const headers = ['No Resi', 'Tanggal Pengajuan', 'Jenis Surat', 'Nama Pemohon', 'NISN', 'Kelas/Tahun Lulus', 'Alamat', 'Keperluan', 'WhatsApp', 'No Surat Resmi', 'Status'];
+            const rows = requestsList.map(r => [
+                r.code, r.submittedAt, r.serviceName, r.applicant, `'${r.nisn}`, r.kelasOrTahun, r.alamat, r.purpose, `'${r.whatsapp}`, r.agendaNo, r.status
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'rekap_layanan_tu_sman1sabang_2026.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Rekap data CSV berhasil diunduh.', 'success');
+        }
+
+        function exportDataJSON() {
+            const jsonContent = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(requestsList, null, 2));
+            const link = document.createElement('a');
+            link.setAttribute('href', jsonContent);
+            link.setAttribute('download', 'backup_arsip_tu_sman1sabang_2026.json');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Backup JSON arsip TU berhasil diunduh.', 'success');
+        }
+
+        // --- 12. UTILITIES & LIVE CLOCK WIB ---
+        function updateAdminClockWIB() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const wibDate = new Date(utcMs + (7 * 3600000));
+            const pad = n => String(n).padStart(2, '0');
+            const el = document.getElementById('adminLiveClock');
+            if (el) {
+                el.textContent = `${pad(wibDate.getHours())}:${pad(wibDate.getMinutes())} WIB`;
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('sman1sabang_theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const bg = type === 'info' ? 'bg-blue-950 dark:bg-primary-600' : 'bg-emerald-600';
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-white text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${bg}`;
+            el.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            lucide.createIcons();
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('sman1sabang_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            loadSyncedData();
+            populateSettingsForm();
+            checkAuthState();
+            updateAdminClockWIB();
+            setInterval(updateAdminClockWIB, 30000);
+            lucide.createIcons();
+            syncFromCloud();
+            setInterval(syncFromCloud, 20000);
+        });
+    </script>
+
 </body>
 </html>
