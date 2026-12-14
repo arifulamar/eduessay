@@ -75,7 +75,7 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 no-print">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
       
-      <!-- Logo & Judul Instansi -->
+      <!-- Logo & Judul Instansi (Anti-Terpotong di Mobile) -->
       <a href="#" class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 group">
         <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-800 p-1 flex items-center justify-center shadow-sm border border-slate-200 dark:border-slate-700 shrink-0">
           <img src="logosman1sabang.png" alt="Logo SMAN 1 Sabang" class="w-full h-full object-contain"
@@ -95,7 +95,7 @@
         </div>
       </a>
 
-      <!-- Menu Aksi -->
+      <!-- Menu Aksi (Single-Line & Proporsional) -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <span id="cloudStatusBadge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 whitespace-nowrap">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Online Cloud
@@ -135,7 +135,7 @@
           Layanan Administrasi & Persuratan Digital SMA Negeri 1 Sabang
         </h1>
         <p class="text-sm sm:text-base text-blue-100/90 leading-relaxed">
-          Ajukan permohonan Surat Keterangan Aktif maupun Surat Keterangan Tidak Menerbitkan SKHUN dari mana saja, pantau progres verifikasi secara <em>real-time</em>, dan unduh dokumen resmi berkop sekolah.
+          Ajukan permohonan Surat Keterangan Aktif, Surat Keterangan Tidak Menerbitkan SKHUN, maupun Surat Keterangan Berkelakuan Baik dari mana saja, pantau progres verifikasi secara <em>real-time</em>, dan unduh dokumen resmi berkop sekolah.
         </p>
         <div class="pt-2 flex flex-wrap gap-3">
           <a href="#ajukan" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
@@ -148,14 +148,14 @@
       </div>
     </section>
 
-    <!-- 2 KATALOG LAYANAN UTAMA -->
+    <!-- 3 KATALOG LAYANAN UTAMA -->
     <section class="space-y-4">
       <div>
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Pilih Jenis Layanan Surat</h2>
-        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Tersedia 2 layanan surat keterangan resmi yang dapat diproses secara daring.</p>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Tersedia 3 layanan surat keterangan resmi yang dapat diproses secara daring.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <!-- Layanan 1 -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between gap-5">
           <div class="space-y-2.5">
@@ -189,6 +189,23 @@
             Isi Formulir Ket. Tidak Menerbitkan SKHUN →
           </button>
         </div>
+
+        <!-- Layanan 3 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between gap-5">
+          <div class="space-y-2.5">
+            <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+              Peserta Didik / Alumni
+            </span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Surat Keterangan Berkelakuan Baik</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Surat keterangan resmi dari sekolah yang menyatakan peserta didik berkelakuan baik dan tidak pernah melanggar tata tertib sekolah untuk pendaftaran kuliah, beasiswa, atau seleksi kedinasan.
+            </p>
+          </div>
+          <button type="button" onclick="selectServiceAndScroll('surat-kelakuan-baik')"
+            class="w-full py-2.5 px-4 rounded-xl bg-blue-950 hover:bg-blue-900 dark:bg-primary-600 text-white font-bold text-xs sm:text-sm transition">
+            Isi Formulir Ket. Berkelakuan Baik →
+          </button>
+        </div>
       </div>
     </section>
 
@@ -208,6 +225,7 @@
             class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
             <option value="surat-aktif">Surat Keterangan Aktif</option>
             <option value="surat-non-skhun">Surat Keterangan Tidak Menerbitkan SKHUN</option>
+            <option value="surat-kelakuan-baik">Surat Keterangan Berkelakuan Baik</option>
           </select>
         </div>
 
@@ -263,14 +281,21 @@
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold mb-1.5">Alamat Lengkap *</label>
-            <input type="text" id="pubAlamat" placeholder="Contoh: Jl. T. Nyak Arief, Gampong Ie Meulee, Sabang"
+            <input type="text" id="pubAlamatNonSkhun" placeholder="Contoh: Jl. T. Nyak Arief, Gampong Ie Meulee, Sabang"
               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
           </div>
         </div>
 
+        <!-- Khusus Surat Keterangan Berkelakuan Baik (Alamat) -->
+        <div id="pubFieldsKelakuanBaik" class="hidden sm:col-span-2">
+          <label class="block text-xs font-bold mb-1.5">Alamat Lengkap *</label>
+          <input type="text" id="pubAlamatKelakuanBaik" placeholder="Contoh: Jl. T. Nyak Arief, Gampong Ie Meulee, Sabang"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+
         <div>
           <label class="block text-xs font-bold mb-1.5">Keperluan *</label>
-          <input type="text" id="pubPurpose" required placeholder="Contoh: Daftar P3K / Tunjangan Orang Tua"
+          <input type="text" id="pubPurpose" required placeholder="Contoh: Daftar P3K / Beasiswa / SNBP"
             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
         </div>
 
@@ -442,16 +467,24 @@
     function togglePublicFields() {
       const val = document.getElementById('pubServiceId').value;
       const isAktif = val === 'surat-aktif';
-      document.getElementById('pubLabelKelasTahun').textContent = isAktif ? 'Kelas / Jurusan Sekarang *' : 'Tahun Lulus SMA *';
-      document.getElementById('pubKelasTahun').placeholder = isAktif ? 'Contoh: XII-IPA-1' : 'Contoh: Tahun Lulus 2023';
+      const isNonSkhun = val === 'surat-non-skhun';
+      const isKelakuanBaik = val === 'surat-kelakuan-baik';
+
+      document.getElementById('pubLabelKelasTahun').textContent = isNonSkhun ? 'Tahun Lulus SMA *' : 'Kelas / Jurusan Sekarang *';
+      document.getElementById('pubKelasTahun').placeholder = isNonSkhun ? 'Contoh: Tahun Lulus 2023' : 'Contoh: XII-IPA-1';
+
       document.getElementById('pubFieldsAktif').classList.toggle('hidden', !isAktif);
-      document.getElementById('pubFieldsNonSkhun').classList.toggle('hidden', isAktif);
+      document.getElementById('pubFieldsNonSkhun').classList.toggle('hidden', !isNonSkhun);
+      document.getElementById('pubFieldsKelakuanBaik').classList.toggle('hidden', !isKelakuanBaik);
 
       document.getElementById('pubOrtuAktif').required = isAktif;
       document.getElementById('pubPekerjaanOrtu').required = isAktif;
-      document.getElementById('pubNoIjazah').required = !isAktif;
-      document.getElementById('pubOrtuNonSkhun').required = !isAktif;
-      document.getElementById('pubAlamat').required = !isAktif;
+
+      document.getElementById('pubNoIjazah').required = isNonSkhun;
+      document.getElementById('pubOrtuNonSkhun').required = isNonSkhun;
+      document.getElementById('pubAlamatNonSkhun').required = isNonSkhun;
+
+      document.getElementById('pubAlamatKelakuanBaik').required = isKelakuanBaik;
     }
 
     function selectServiceAndScroll(serviceId) {
@@ -470,35 +503,42 @@
 
       const serviceId = document.getElementById('pubServiceId').value;
       const isAktif = serviceId === 'surat-aktif';
+      const isNonSkhun = serviceId === 'surat-non-skhun';
+      const isKelakuanBaik = serviceId === 'surat-kelakuan-baik';
+
       const randNum = Math.floor(1050 + Math.random() * 8900);
       const nowStr = formatIndonesianDate();
 
-      const ortuVal = isAktif
-        ? document.getElementById('pubOrtuAktif').value.trim()
-        : document.getElementById('pubOrtuNonSkhun').value.trim();
+      let serviceName = 'Surat Keterangan Aktif';
+      if (isNonSkhun) serviceName = 'Surat Keterangan Tidak Menerbitkan SKHUN';
+      else if (isKelakuanBaik) serviceName = 'Surat Keterangan Berkelakuan Baik';
 
-      const alamatVal = isAktif
-        ? '-'
-        : document.getElementById('pubAlamat').value.trim();
+      let ortuVal = '-';
+      if (isAktif) ortuVal = document.getElementById('pubOrtuAktif').value.trim() || '-';
+      else if (isNonSkhun) ortuVal = document.getElementById('pubOrtuNonSkhun').value.trim() || '-';
+
+      let alamatVal = '-';
+      if (isNonSkhun) alamatVal = document.getElementById('pubAlamatNonSkhun').value.trim() || '-';
+      else if (isKelakuanBaik) alamatVal = document.getElementById('pubAlamatKelakuanBaik').value.trim() || '-';
 
       const newItem = {
         code: `TU-SMAN1SBG-2026-${randNum}`,
         serviceId: serviceId,
-        serviceName: isAktif ? 'Surat Keterangan Aktif' : 'Surat Keterangan Tidak Menerbitkan SKHUN',
+        serviceName: serviceName,
         applicant: document.getElementById('pubApplicant').value.trim(),
         nisn: document.getElementById('pubNisn').value.trim(),
         kelasOrTahun: document.getElementById('pubKelasTahun').value.trim(),
         ttl: document.getElementById('pubTtl').value.trim(),
-        ortu: ortuVal || '-',
+        ortu: ortuVal,
         pekerjaanOrtu: isAktif ? (document.getElementById('pubPekerjaanOrtu').value.trim() || '-') : '-',
-        noIjazah: isAktif ? '-' : (document.getElementById('pubNoIjazah').value.trim() || '-'),
+        noIjazah: isNonSkhun ? (document.getElementById('pubNoIjazah').value.trim() || '-') : '-',
         purpose: document.getElementById('pubPurpose').value.trim(),
         whatsapp: document.getElementById('pubWhatsapp').value.trim(),
         submittedAt: nowStr,
         agendaNo: `421.3/DRAFT-${randNum}/SMAN1-SBG/2026`,
         status: 'Menunggu Verifikasi',
         notes: 'Permohonan masuk melalui Portal Online Tata Usaha SMAN 1 Sabang.',
-        alamat: alamatVal || '-'
+        alamat: alamatVal
       };
 
       // 1. Simpan lokal sebagai cadangan
@@ -600,47 +640,77 @@
     function renderPublicF4Letter(data) {
       const cfg = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
       const isAktif = data.serviceId === 'surat-aktif';
+      const isKelakuanBaik = data.serviceId === 'surat-kelakuan-baik';
 
-      const bodyHtml = isAktif ? `
-        <div style="text-align:center; margin-bottom:20px;">
-          <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN</div>
-          <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
-        </div>
-        <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
-        <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-          <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
-          <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
-        </table>
-        <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
-        <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-          <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
-          <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
-          <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
-          <tr><td style="padding:3px 0;">Kelas / Jurusan</td><td>: ${data.kelasOrTahun}</td></tr>
-        </table>
-        <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar peserta didik tersebut adalah siswa SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear}, dan masih <strong>Aktif</strong> sampai sekarang.</p>
-        <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
-      ` : `
-        <div style="text-align:center; margin-bottom:20px;">
-          <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN</div>
-          <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
-        </div>
-        <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
-        <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-          <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
-          <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
-        </table>
-        <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
-        <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
-          <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
-          <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
-          <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
-          <tr><td style="padding:3px 0;">Nama Orang Tua</td><td>: ${data.ortu || '-'}</td></tr>
-          <tr><td style="padding:3px 0;">Alamat</td><td>: ${data.alamat || '-'}</td></tr>
-        </table>
-        <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar nama tersebut di atas adalah lulusan SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear}, yang pada tahun tersebut Pemerintah hanya menerbitkan IJAZAH dan tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN).</p>
-        <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
-      `;
+      let bodyHtml = '';
+
+      if (isAktif) {
+        bodyHtml = `
+          <div style="text-align:center; margin-bottom:20px;">
+            <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN</div>
+            <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
+          </div>
+          <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
+          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+            <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
+            <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
+          </table>
+          <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
+          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+            <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
+            <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
+            <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+            <tr><td style="padding:3px 0;">Kelas / Jurusan</td><td>: ${data.kelasOrTahun}</td></tr>
+          </table>
+          <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar peserta didik tersebut adalah siswa SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear}, dan masih <strong>Aktif</strong> sampai sekarang.</p>
+          <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
+        `;
+      } else if (isKelakuanBaik) {
+        bodyHtml = `
+          <div style="text-align:center; margin-bottom:20px;">
+            <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN BERKELAKUAN BAIK</div>
+            <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
+          </div>
+          <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
+          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+            <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
+            <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
+          </table>
+          <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
+          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+            <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
+            <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+            <tr><td style="padding:3px 0;">Kelas</td><td>: ${data.kelasOrTahun}</td></tr>
+            <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
+            <tr><td style="padding:3px 0;">Alamat</td><td>: ${data.alamat || '-'}</td></tr>
+          </table>
+          <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar nama tersebut di atas adalah peserta didik SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear} dan selama mengikuti pendidikan di sekolah ini yang bersangkutan <strong>berkelakuan baik</strong> serta tidak pernah terlibat dalam pelanggaran tata tertib sekolah maupun tindak pidana.</p>
+          <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Surat keterangan ini diberikan untuk keperluan: <strong>${data.purpose}</strong>.</p>
+          <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
+        `;
+      } else {
+        bodyHtml = `
+          <div style="text-align:center; margin-bottom:20px;">
+            <div style="font-size:14pt; font-weight:bold; text-decoration:underline;">SURAT KETERANGAN</div>
+            <div style="font-size:12pt; margin-top:2px;">Nomor : ${data.agendaNo}</div>
+          </div>
+          <p style="text-align:justify; margin-bottom:14px;">Saya yang bertanda tangan di bawah ini:</p>
+          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+            <tr><td style="width:200px; padding:3px 0;">Nama</td><td>: ${cfg.kepsekName}</td></tr>
+            <tr><td style="padding:3px 0;">Jabatan</td><td>: Kepala Sekolah</td></tr>
+          </table>
+          <p style="text-align:justify; margin-bottom:14px;">Dengan ini menerangkan bahwa:</p>
+          <table style="width:100%; margin-left:20px; margin-bottom:16px; font-size:12pt;">
+            <tr><td style="width:200px; padding:3px 0;">Nama Lengkap</td><td>: <strong>${data.applicant}</strong></td></tr>
+            <tr><td style="padding:3px 0;">NISN</td><td>: ${data.nisn}</td></tr>
+            <tr><td style="padding:3px 0;">Tempat, Tanggal Lahir</td><td>: ${data.ttl}</td></tr>
+            <tr><td style="padding:3px 0;">Nama Orang Tua</td><td>: ${data.ortu || '-'}</td></tr>
+            <tr><td style="padding:3px 0;">Alamat</td><td>: ${data.alamat || '-'}</td></tr>
+          </table>
+          <p style="text-align:justify; text-indent:32px; margin-bottom:14px;">Benar nama tersebut di atas adalah lulusan SMA Negeri 1 Sabang Tahun Pelajaran ${cfg.academicYear}, yang pada tahun tersebut Pemerintah hanya menerbitkan IJAZAH dan tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN).</p>
+          <p style="text-align:justify; text-indent:32px; margin-bottom:24px;">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya dan atas kerjasamanya kami ucapkan terima kasih.</p>
+        `;
+      }
 
       document.getElementById('publicPrintArea').innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:8px;">
