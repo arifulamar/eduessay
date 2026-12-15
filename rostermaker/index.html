@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Jadwal Pelajaran - SMA Negeri 1 Sabang</title>
+<style>
+:root{--navy:#17365d;--blue:#1f4e78;--pale:#eaf2f8;--line:#cbd5e1;--bg:#f4f7fb;--text:#172033}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+header{background:linear-gradient(120deg,#17365d,#286090);color:white;padding:22px 4vw}
+header h1{margin:0 0 6px;font-size:clamp(20px,3vw,30px)}header p{margin:0;opacity:.9}
+main{max-width:1500px;margin:22px auto;padding:0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e2e8f0;color:#26364a}button.danger{background:#b42318}button:hover{filter:brightness(.95)}
+.panel{background:white;border:1px solid #e1e7ef;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #19365d0b}
+.panel h2{font-size:18px;margin:0 0 14px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#526174;margin-bottom:5px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--text)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+small,.muted{color:#64748b}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;background:white}
+th,td{border:1px solid var(--line);padding:8px;text-align:center;font-size:12px}
+th{background:var(--navy);color:white;position:sticky;top:0}
+td.left{text-align:left}
+.roster{min-width:1100px;table-layout:fixed}
+.roster th:first-child,.roster td:first-child{min-width:145px;width:145px}
+.roster td{height:64px;white-space:pre-line;overflow-wrap:anywhere}
+.roster .classcell{background:var(--pale);font-weight:bold}
+.roster .period{background:#d9eaf7;color:var(--navy)}
+.badge{display:inline-block;background:#e8f1fa;color:var(--navy);padding:3px 7px;border-radius:20px;font-size:11px}
+.hidden{display:none!important}
+.master-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+textarea{width:100%;min-height:140px;padding:10px;border:1px solid var(--line);border-radius:7px;font:13px Arial}
+.notice{padding:10px 12px;background:#fff7df;border:1px solid #f1d58a;border-radius:8px;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(130px,1fr))}.master-cols{grid-template-columns:1fr}}
+@media print{
+ @page{size:A3 landscape;margin:8mm}
+ body{background:white}header,.tabs,.no-print,#inputPanel,#masterPanel,#listPanel,.notice{display:none!important}
+ main{max-width:none;margin:0;padding:0}.panel{border:0;box-shadow:none;padding:0;margin:0}
+ #rosterPanel{display:block!important}.roster{min-width:0;width:100%;table-layout:fixed}
+ .roster th,.roster td{font-size:7pt;padding:3px}.roster td{height:42px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>FORM DIGITAL JADWAL PELAJARAN</h1>
+ <p>SMA NEGERI 1 SABANG · Tahun Pelajaran <span id="yearLabel">2026/2027</span></p>
+</header>
+<main>
+ <div class="tabs no-print">
+  <button onclick="showTab('inputPanel')">Form Input</button>
+  <button class="secondary" onclick="showTab('listPanel')">Data Jadwal</button>
+  <button class="secondary" onclick="showTab('rosterPanel')">Lihat / Cetak Roster</button>
+  <button class="secondary" onclick="showTab('masterPanel')">Master Data</button>
+ </div>
+
+ <section id="inputPanel" class="panel">
+  <h2>Input Pelajaran</h2>
+  <div class="grid">
+   <div><label for="kelas">KELAS / KELOMPOK</label><select id="kelas"></select></div>
+   <div><label for="hari">HARI</label><select id="hari"></select></div>
+   <div><label for="jam">JAM KE-</label><select id="jam"></select></div>
+   <div><label for="mapel">MATA PELAJARAN</label><input id="mapel" list="mapelList" placeholder="Contoh: MATEMATIKA"><datalist id="mapelList"></datalist></div>
+   <div><label for="guru">NAMA GURU</label><input id="guru" list="guruList" placeholder="Nama guru"></div>
+   <div><label for="ruang">RUANG</label><input id="ruang" placeholder="Opsional"></div>
+  </div>
+  <div class="actions">
+   <button onclick="saveLesson()">Simpan Jadwal</button>
+   <button class="secondary" onclick="resetForm()">Kosongkan Form</button>
+  </div>
+  <p class="muted">Satu baris input mewakili satu kelas, satu hari, dan satu jam pelajaran. Jika slot sudah terisi, data lama akan diganti setelah konfirmasi.</p>
+ </section>
+
+ <section id="listPanel" class="panel hidden">
+  <h2>Data Jadwal yang Sudah Diinput</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,minmax(140px,1fr))">
+   <div><label>Filter Kelas</label><select id="filterKelas" onchange="renderList()"><option value="">Semua kelas</option></select></div>
+   <div><label>Filter Hari</label><select id="filterHari" onchange="renderList()"><option value="">Semua hari</option></select></div>
+   <div><label>Cari Mapel / Guru</label><input id="searchText" oninput="renderList()" placeholder="Ketik untuk mencari"></div>
+  </div>
+  <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Kelas</th><th>Hari</th><th>Jam</th><th>Mata Pelajaran</th><th>Guru</th><th>Ruang</th><th class="no-print">Aksi</th></tr></thead><tbody id="lessonRows"></tbody></table></div>
+ </section>
+
+ <section id="rosterPanel" class="panel hidden">
+  <div class="no-print" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:14px">
+   <div><label for="rosterClass">Tampilan roster</label><select id="rosterClass" onchange="renderRoster()"><option value="">Semua kelas</option></select></div>
+   <div><label for="yearInput">Tahun pelajaran</label><input id="yearInput" value="2026/2027" onchange="document.getElementById('yearLabel').textContent=this.value"></div>
+   <button onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+  <h2 style="text-align:center;margin-bottom:4px">ROSTER PELAJARAN SMA NEGERI 1 SABANG</h2>
+  <p style="text-align:center;margin:0 0 12px">TAHUN PELAJARAN <span id="printYear">2026/2027</span></p>
+  <div class="table-wrap" id="rosterTable"></div>
+ </section>
+
+ <section id="masterPanel" class="panel hidden">
+  <h2>Master Data</h2>
+  <div class="notice">Ubah daftar di bawah sesuai data sekolah. Pisahkan setiap item dengan baris baru. Perubahan akan digunakan pada pilihan form.</div>
+  <div class="master-cols" style="margin-top:14px">
+   <div><label>DAFTAR KELAS / KELOMPOK</label><textarea id="masterClasses"></textarea></div>
+   <div><label>DAFTAR MATA PELAJARAN</label><textarea id="masterSubjects" placeholder="Matematika&#10;Bahasa Indonesia"></textarea></div>
+   <div><label>DAFTAR NAMA GURU</label><textarea id="masterTeachers" placeholder="Nama guru 1&#10;Nama guru 2"></textarea></div>
+  </div>
+  <div class="actions">
+   <button onclick="saveMaster()">Simpan Master Data</button>
+   <button class="secondary" onclick="resetMaster()">Kembalikan Daftar Awal</button>
+  </div>
+ </section>
+
+ <section class="panel no-print">
+  <h2>Cadangan Data</h2>
+  <p class="muted">Data tersimpan otomatis di browser/perangkat ini. Unduh cadangan agar data tidak hilang saat berpindah perangkat atau membersihkan data browser.</p>
+  <div class="actions">
+   <button onclick="exportData()">Unduh Cadangan JSON</button>
+   <button class="secondary" onclick="document.getElementById('importFile').click()">Impor Cadangan JSON</button>
+   <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+   <button class="danger" onclick="clearAll()">Hapus Semua Jadwal</button>
+  </div>
+ </section>
+</main>
+<script>
+const days=["SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"];
+const periods=[1,2,3,4,5,6,7,8,9];
+const defaultClasses=["E CLASS 1","E CLASS 2","E CLASS 3","E CLASS 4","E CLASS 5","Sunan Ampel","Sunan Muria","Sunan Kudus","Sunan Gunung Jati","Sunan Kalijaga","Sunan Giri","Cut Nyak Dien","Cut Meutia","Teuku Umar","Tengku Chik Ditiro","Sultan Iskandar Muda","Teuku Nyak Arif","Panglima Polem","PIKET"];
+let master=JSON.parse(localStorage.getItem("rosterMaster")||"null")||{classes:defaultClasses,subjects:[],teachers:[]};
+let lessons=JSON.parse(localStorage.getItem("rosterLessons")||"[]");
+function persist(){localStorage.setItem("rosterLessons",JSON.stringify(lessons));localStorage.setItem("rosterMaster",JSON.stringify(master))}
+function options(el,arr,first){el.innerHTML=(first?'<option value="">'+first+'</option>':'')+arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setup(){
+ options(document.getElementById("kelas"),master.classes);
+ options(document.getElementById("hari"),days);
+ options(document.getElementById("jam"),periods);
+ options(document.getElementById("filterKelas"),master.classes,"Semua kelas");
+ options(document.getElementById("filterHari"),days,"Semua hari");
+ options(document.getElementById("rosterClass"),master.classes,"Semua kelas");
+ document.getElementById("masterClasses").value=master.classes.join("\n");
+ document.getElementById("masterSubjects").value=master.subjects.join("\n");
+ document.getElementById("masterTeachers").value=master.teachers.join("\n");
+ document.getElementById("mapelList").innerHTML=master.subjects.map(x=>`<option value="${esc(x)}">`).join("");
+ document.getElementById("guruList").innerHTML=master.teachers.map(x=>`<option value="${esc(x)}">`).join("");
+ renderList();renderRoster();
+}
+function showTab(id){["inputPanel","listPanel","rosterPanel","masterPanel"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id));if(id==="rosterPanel")renderRoster();if(id==="listPanel")renderList()}
+function resetForm(){["mapel","guru","ruang"].forEach(x=>document.getElementById(x).value="")}
+function saveLesson(){
+ const item={kelas:kelas.value,hari:hari.value,jam:jam.value,mapel:document.getElementById("mapel").value.trim(),guru:document.getElementById("guru").value.trim(),ruang:document.getElementById("ruang").value.trim()};
+ if(!item.kelas||!item.hari||!item.jam||!item.mapel){alert("Kelas, hari, jam, dan mata pelajaran wajib diisi.");return}
+ const idx=lessons.findIndex(x=>x.kelas===item.kelas&&x.hari===item.hari&&String(x.jam)===String(item.jam));
+ if(idx>=0){if(!confirm("Slot ini sudah terisi. Ganti dengan data baru?"))return;lessons[idx]=item}else lessons.push(item);
+ persist();resetForm();renderList();renderRoster();alert("Jadwal berhasil disimpan.");
+}
+function renderList(){
+ const fc=document.getElementById("filterKelas")?.value||"",fd=document.getElementById("filterHari")?.value||"",q=(document.getElementById("searchText")?.value||"").toLowerCase();
+ let rows=lessons.filter(x=>(!fc||x.kelas===fc)&&(!fd||x.hari===fd)&&(`${x.mapel} ${x.guru}`.toLowerCase().includes(q))).sort(sorter);
+ document.getElementById("lessonRows").innerHTML=rows.map(x=>`<tr><td>${esc(x.kelas)}</td><td>${x.hari}</td><td>${x.jam}</td><td class="left">${esc(x.mapel)}</td><td class="left">${esc(x.guru)}</td><td>${esc(x.ruang)}</td><td class="no-print"><button class="danger" onclick="deleteLesson('${encodeURIComponent(x.kelas)}','${x.hari}',${Number(x.jam)})">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada data jadwal.</td></tr>';
+}
+function sorter(a,b){return master.classes.indexOf(a.kelas)-master.classes.indexOf(b.kelas)||days.indexOf(a.hari)-days.indexOf(b.hari)||Number(a.jam)-Number(b.jam)}
+function deleteLesson(k,d,j){lessons=lessons.filter(x=>!(x.kelas===decodeURIComponent(k)&&x.hari===d&&Number(x.jam)===j));persist();renderList();renderRoster()}
+function renderRoster(){
+ const selected=document.getElementById("rosterClass").value;
+ document.getElementById("printYear").textContent=document.getElementById("yearInput").value||"2026/2027";
+ const cls=selected?[selected]:master.classes;
+ let h='<table class="roster"><thead><tr><th rowspan="2">KELAS</th>'+days.map(d=>`<th colspan="9">${d}</th>`).join("")+'</tr><tr>'+days.map(()=>periods.map(p=>`<th class="period">${p}</th>`).join("")).join("")+'</tr></thead><tbody>';
+ cls.forEach(c=>{h+=`<tr><td class="classcell">${esc(c)}</td>`;days.forEach(d=>periods.forEach(p=>{let x=lessons.find(v=>v.kelas===c&&v.hari===d&&Number(v.jam)===p);h+=`<td>${x?esc(x.mapel)+(x.guru?"\n"+esc(x.guru):"")+(x.ruang?"\n("+esc(x.ruang)+")":""):""}</td>`}));h+="</tr>"});
+ h+="</tbody></table>";document.getElementById("rosterTable").innerHTML=h;
+}
+function saveMaster(){
+ const lines=id=>document.getElementById(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const c=lines("masterClasses");if(!c.length){alert("Daftar kelas tidak boleh kosong.");return}
+ master={classes:c,subjects:lines("masterSubjects"),teachers:lines("masterTeachers")};persist();setup();alert("Master data disimpan.");
+}
+function resetMaster(){if(!confirm("Kembalikan daftar kelas awal dan kosongkan daftar mapel/guru?"))return;master={classes:defaultClasses,subjects:[],teachers:[]};persist();setup()}
+function exportData(){const blob=new Blob([JSON.stringify({master,lessons},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cadangan-jadwal-sman1-sabang.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.master||!Array.isArray(d.lessons))throw Error();master=d.master;lessons=d.lessons;persist();setup();alert("Cadangan berhasil diimpor.")}catch(_){alert("File cadangan tidak valid.")}};r.readAsText(f);e.target.value=""}
+function clearAll(){if(!confirm("Yakin menghapus seluruh data jadwal?"))return;lessons=[];persist();renderList();renderRoster()}
+setup();
+</script>
+</body>
+</html>
